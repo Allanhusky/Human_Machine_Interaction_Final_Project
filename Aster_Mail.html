@@ -1,0 +1,1308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Aster Mail inbox.">
+  <meta name="theme-color" content="#6250ad">
+  <title>Aster Mail</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='17' fill='%236250ad'/%3E%3Cpath d='M32 13v38M13 32h38M19 19l26 26m0-26L19 45' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+/* Aster Mail */
+:root {
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  --canvas: #f1f3f8;
+  --paper: #ffffff;
+  --ink: #253049;
+  --muted: #627087;
+  --line: #e3e6ef;
+  --purple: #6250ad;
+  --purple-dark: #4d3d92;
+  --purple-pale: #f1edf9;
+  --green: #edf7f1;
+  --amber: #fff7e4;
+  --rose: #fff0f1;
+  color: var(--ink);
+  background: var(--canvas);
+  font-size: 16px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; color: inherit; }
+button, input, textarea { -webkit-tap-highlight-color: transparent; }
+button:disabled { opacity: .58; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, textarea:focus-visible,
+select:focus-visible, a:focus-visible, summary:focus-visible {
+  outline: 3px solid #7860c8;
+  outline-offset: 3px;
+}
+h1, h2, h3, p { margin: 0; }
+h1, h2 { letter-spacing: -.035em; }
+h2 { font-size: 1.65rem; font-weight: 650; line-height: 1.28; margin-bottom: 1rem; }
+h3 { font-size: 1rem; line-height: 1.4; font-weight: 650; }
+p { font-size: 1rem; line-height: 1.7; margin-bottom: 1rem; }
+strong { font-weight: 650; }
+.muted { color: var(--muted); }
+.icon { display: inline-block; flex-shrink: 0; vertical-align: middle; }
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+  height: 76px;
+  padding: 0 28px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; border: 0; padding: 0; background: none; font-weight: 750; font-size: 1.35rem; letter-spacing: -.04em; white-space: nowrap; }
+.brand-light { font-weight: 450; }
+.brand-symbol { display: grid; place-items: center; width: 34px; height: 34px; font-size: 27px; border-radius: 11px; background: var(--purple); color: white; }
+.topnav { display: flex; align-items: stretch; height: 100%; gap: 25px; }
+.nav-item { position: relative; border: 0; background: none; display: flex; align-items: center; gap: 8px; padding: 0 4px; color: var(--muted); font-size: .875rem; font-weight: 550; }
+.nav-item.active { color: var(--purple-dark); }
+.nav-item.active::after { position: absolute; content: ''; height: 3px; background: var(--purple); bottom: 0; left: 0; right: 0; border-radius: 3px 3px 0 0; }
+.nav-count { display: inline-grid; place-items: center; min-width: 21px; height: 21px; padding: 0 5px; border-radius: 6px; background: var(--purple-pale); color: var(--purple-dark); font-size: .75rem; }
+.topbar-end { margin-left: auto; display: flex; align-items: center; gap: 21px; }
+.quiet-button { border: 0; padding: 6px 0; background: none; font-size: .875rem; color: var(--muted); }
+.quiet-button:hover, .nav-item:hover { color: var(--purple-dark); }
+.profile-avatar { display: grid; place-items: center; height: 34px; width: 34px; border-radius: 50%; background: #ede6dd; color: #71563e; font-weight: 650; font-size: .75rem; }
+.workspace { height: calc(100dvh - 76px); display: grid; grid-template-columns: 300px minmax(0, 1fr) 350px; gap: 18px; padding: 22px; max-width: 1920px; margin: 0 auto; }
+.pane { background: var(--paper); min-width: 0; min-height: 0; border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 2px 3px #26304b02; }
+.inbox-pane { display: flex; flex-direction: column; overflow: hidden; }
+.inbox-header { padding: 22px 18px 0; }
+.title-row { display: flex; align-items: center; gap: 10px; }
+.title-row h1 { font-size: 1.4rem; font-weight: 650; }
+.total-count { display: grid; place-items: center; min-width: 25px; height: 25px; background: #f0f2f7; border-radius: 7px; color: var(--muted); font-size: .75rem; }
+.inbox-header>p { font-size: .75rem; color: var(--muted); margin: 5px 0 18px; line-height: 1.5; }
+.search-field { display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--line); background: #fafbfc; border-radius: 8px; height: 40px; color: var(--muted); }
+.search-field .icon { width: 17px; height: 17px; }
+.search-field input { min-width: 0; width: 100%; background: transparent; border: 0; padding: 8px 0; color: var(--ink); font-size: .875rem; outline-offset: 5px; }
+.search-field input::placeholder { color: var(--muted); }
+.mail-filters { display: flex; gap: 5px; padding: 14px 0 15px; }
+.mail-filters button { font-size: .875rem; padding: 7px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); }
+.mail-filters button[aria-pressed="true"] { color: var(--purple-dark); background: var(--purple-pale); font-weight: 600; }
+.list-meta { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); padding-bottom: 11px; }
+.mail-list { display: grid; align-content: start; gap: 4px; padding: 0 9px 14px; overflow: auto; min-height: 0; flex: 1; scrollbar-width: thin; }
+.mail-row { display: block; position: relative; width: 100%; text-align: left; border: 1px solid transparent; background: white; padding: 13px 11px; border-radius: 8px; transition: background .15s, border-color .15s; }
+.mail-row:hover { background: #f7f6fb; }
+.mail-row.active { background: var(--purple-pale); border-color: #e1d9f3; }
+.mail-row.active::before { content: ''; position: absolute; left: -1px; top: 16px; bottom: 16px; width: 3px; background: var(--purple); border-radius: 0 3px 3px 0; }
+.mail-row-top { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+.sender-avatar { width: 29px; height: 29px; display: inline-grid; place-items: center; border-radius: 9px; font-size: .6875rem; font-weight: 650; flex-shrink: 0; }
+.violet { background: #ece6f8; color: #6850a6; }
+.blue { background: #e7eef9; color: #476aa1; }
+.rose { background: #f8e8ed; color: #a05d7a; }
+.green { background: #e5f1e9; color: #4c7d5f; }
+.slate { background: #edf0f5; color: #606e88; }
+.orange { background: #faeddf; color: #9a7246; }
+.mail-sender { font-size: .75rem; font-weight: 550; line-height: 1.4; flex: 1; }
+.mail-time { font-size: .75rem; color: var(--muted); white-space: nowrap; }
+.mail-subject { display: block; font-size: .875rem; font-weight: 600; line-height: 1.45; margin-bottom: 5px; }
+.mail-preview { display: block; font-size: .75rem; line-height: 1.55; color: var(--muted); }
+.category-filter { display: flex; align-items: center; gap: 10px; font-size: .75rem; color: var(--muted); margin-top: 12px; }
+.category-filter select { appearance: none; min-width: 0; flex: 1; min-height: 34px; padding: 5px 25px 5px 9px; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; background: #fafbfc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23627087' stroke-width='1.5'/%3E%3C/svg%3E") right 8px center / 14px no-repeat; font-size: .875rem; }
+.reader-pane { padding: 29px 30px; overflow: auto; scrollbar-width: thin; }
+.assistant-pane { padding: 23px 22px; overflow: auto; scrollbar-width: thin; }
+.reader-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 19px; }
+.eyebrow { display: block; color: var(--muted); letter-spacing: .08em; font-size: .75rem; font-weight: 650; line-height: 1.5; margin-bottom: 14px; }
+.reader-topline .eyebrow { margin-bottom: 0; }
+.category-tag { display: inline-block; padding: 4px 9px; border: 1px solid var(--line); color: var(--muted); border-radius: 5px; font-size: .75rem; }
+.sender-line { display: flex; gap: 10px; align-items: center; margin: 23px 0 22px; }
+.sender-line>.sender-avatar { height: 37px; width: 37px; font-size: .75rem; border-radius: 11px; }
+.sender-line>div { display: grid; gap: 4px; }
+.sender-line strong { font-size: .875rem; font-weight: 550; }
+.sender-line .meta { display: block; font-size: .75rem; margin: 0; }
+.sender-line>time { margin-left: auto; color: var(--muted); font-size: .75rem; }
+.meta { font-size: .875rem; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+.divider { height: 1px; background: var(--line); margin: 20px 0 25px; }
+.message-body { padding-top: 0; }
+.message-body p { white-space: pre-line; overflow-wrap: anywhere; }
+.message-body strong { font-weight: 600; }
+.section-label { display: block; margin: 25px 0 12px; font-size: .75rem; font-weight: 650; letter-spacing: .045em; color: var(--muted); }
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 28px 0 14px; }
+.section-heading>span { color: var(--muted); font-size: .75rem; }
+.card, .notice { padding: 15px 16px; border: 1px solid var(--line); border-radius: 9px; font-size: .875rem; line-height: 1.6; background: #f6f7fb; overflow-wrap: anywhere; }
+.card>strong, .notice>strong { display: block; font-size: .875rem; font-weight: 600; line-height: 1.5; margin-bottom: 5px; }
+.card-copy { color: var(--muted); font-size: .875rem; line-height: 1.65; }
+.card-copy p { font-size: inherit; margin-bottom: 6px; }
+.card.white { background: white; }
+.card.purple, .notice.purple { background: var(--purple-pale); border-color: #e3dbf3; }
+.card.purple>strong, .notice.purple>strong { color: var(--purple-dark); }
+.card.success, .notice.success { background: var(--green); border-color: #dbece1; }
+.card.success>strong, .notice.success>strong { color: #286449; }
+.card.warning, .notice.warning { background: var(--amber); border-color: #f0e4c4; }
+.card.warning>strong, .notice.warning>strong { color: #7b5b1a; }
+.card.failure, .notice.failure { background: var(--rose); border-color: #efd6d9; }
+.card.failure>strong, .notice.failure>strong { color: #963d48; }
+.notice { margin: 16px 0; }
+.stack { display: grid; gap: 12px; }
+.stack>.notice { margin: 0; }
+.two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 13px 0; }
+.assistant-masthead { display: flex; align-items: center; gap: 7px; font-size: .75rem; color: var(--purple-dark); font-weight: 600; margin-bottom: 22px; }
+.assistant-mark { font-size: 22px; }
+.assistant-chip { margin-left: auto; color: var(--muted); background: #f5f6fa; border-radius: 5px; font-size: .75rem; font-weight: 400; padding: 4px 6px; white-space: nowrap; }
+.assistant-pane h2 { font-size: 1.4rem; margin-bottom: 20px; }
+.button { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; width: 100%; border: 1px solid var(--line); border-radius: 7px; padding: 11px 12px; font-size: .875rem; font-weight: 550; line-height: 1.5; text-align: center; text-decoration: none; background: white; transition: background .15s, border-color .15s; }
+.button .icon { width: 17px; height: 17px; }
+.primary { color: white; background: var(--purple); border-color: var(--purple); box-shadow: 0 2px 3px #4a378815; }
+.primary:hover:not(:disabled) { background: var(--purple-dark); border-color: var(--purple-dark); }
+.secondary:hover:not(:disabled) { background: #f6f4fb; border-color: #cfc5e5; }
+.text-button { border: 0; background: none; width: 100%; text-align: left; padding: 9px 0; color: var(--muted); font-size: .875rem; }
+.helper { color: var(--muted); font-size: .875rem; line-height: 1.65; margin: 7px 0 0; }
+.stack>.helper { margin: 0; }
+.attachment { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #fafbfe; padding: 14px; }
+.attachment:hover { background: #f6f3fd; border-color: #cabfe6; }
+.attachment>span:nth-child(2) { flex: 1; min-width: 0; }
+.attachment strong { display: block; font-size: .875rem; margin-bottom: 5px; }
+.attachment .card-copy { font-size: .75rem; }
+.attachment>.icon { color: var(--muted); width: 17px; height: 17px; }
+.attachment-symbol { display: grid; place-items: center; height: 40px; width: 35px; background: var(--purple-pale); color: var(--purple); border-radius: 6px; }
+.evidence { margin: 20px 0; padding: 23px; border: 1px solid #e2dccb; border-radius: 9px; background: #fffefb; }
+.source-heading { color: var(--muted); font-size: .75rem; letter-spacing: .045em; font-weight: 600; }
+.evidence blockquote { margin: 24px 0; font-size: 1.0625rem; line-height: 1.9; }
+.evidence mark { color: var(--ink); background: #ffedb0; padding: 3px 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.source-page { border-top: 1px solid #ece7d9; margin-top: 19px; padding-top: 13px; color: var(--muted); font-size: .75rem; line-height: 1.6; }
+.field { display: grid; gap: 8px; margin: 18px 0; color: var(--ink); font-size: .875rem; font-weight: 600; }
+.field input, .field textarea, .field select { width: 100%; min-width: 0; min-height: 44px; padding: 11px 12px; border: 1px solid #cfd6e4; border-radius: 7px; color: var(--ink); background: white; font-weight: 400; font-size: 1rem; line-height: 1.5; }
+.field input[readonly] { color: var(--muted); background: #f7f8fb; }
+.field textarea { resize: vertical; min-height: 240px; line-height: 1.8; }
+.field select { appearance: none; padding-right: 36px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23627087' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; font-size: .875rem; }
+.choice { display: flex; align-items: flex-start; gap: 9px; border: 1px solid var(--line); border-radius: 8px; padding: 14px 12px; cursor: pointer; }
+.choice.selected { background: var(--purple-pale); border-color: #c9bde4; }
+.choice input { accent-color: var(--purple); margin: 5px 0 0; width: 16px; height: 16px; flex-shrink: 0; }
+.choice strong { display: block; font-size: .875rem; margin-bottom: 5px; font-weight: 600; }
+.choice small { display: block; font-size: .875rem; color: var(--muted); line-height: 1.6; }
+.pill { display: inline-block; padding: 1px 5px; border-radius: 4px; background: #e4dcf2; color: var(--purple-dark); font-size: .75rem; margin-left: 4px; }
+.field-error { margin-top: 13px; padding: 12px 14px; background: var(--rose); color: #963d48; border: 1px solid #efd6d9; border-radius: 7px; font-size: .875rem; line-height: 1.6; }
+.draft-preview { border: 1px solid #d9d1ec; border-radius: 10px; background: #fefeff; padding: 21px; }
+.draft-address { display: flex; align-items: baseline; gap: 10px; margin-bottom: 9px; font-size: .875rem; line-height: 1.5; }
+.draft-address>span { color: var(--muted); min-width: 51px; }
+.draft-address strong { font-weight: 550; overflow-wrap: anywhere; }
+.draft-body { margin: 20px 0; color: var(--ink); font-size: 1rem; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
+.save-status { display: flex; align-items: center; gap: 6px; color: var(--purple-dark); font-size: .75rem; line-height: 1.5; margin-top: 15px; }
+.save-status .icon { height: 14px; width: 14px; }
+.draft-variant { padding: 4px 7px; border: 1px solid #e5dff2; background: var(--purple-pale); border-radius: 5px; color: var(--purple-dark)!important; }
+.real-subject { font-size: 1.45rem; line-height: 1.45; overflow-wrap: anywhere; }
+.real-message p { line-height: 1.9; }
+.real-evidence { padding: 19px 21px; }
+.real-evidence h3 { margin-top: 9px; }
+.real-evidence blockquote { margin: 12px 0 0; font-size: 1rem; }
+.task-checklist { display: grid; gap: 8px; }
+.task-check-row { display: flex; align-items: flex-start; gap: 11px; padding: 13px 14px; min-height: 46px; border: 1px solid var(--line); border-radius: 7px; cursor: pointer; font-size: 1rem; line-height: 1.65; }
+.task-check-row:hover { background: #faf8fe; }
+.task-check-row input { width: 18px; height: 18px; margin: 4px 0 0; flex-shrink: 0; accent-color: var(--purple); }
+.task-check-row:has(input:checked) { background: var(--green); border-color: #dbece1; }
+.event-list { display: grid; gap: 11px; }
+.event-row { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 11px; border: 1px solid var(--line); border-radius: 8px; padding: 15px; }
+.event-icon { color: var(--purple); padding-top: 3px; }
+.event-row>div { flex: 1; min-width: 160px; }
+.event-row strong { display: block; font-size: .875rem; line-height: 1.5; margin-bottom: 6px; }
+.event-row small { display: block; font-size: .75rem; color: var(--muted); line-height: 1.65; }
+.event-row>.button { width: auto; min-height: 38px; padding: 7px 10px; }
+.attachment-preview { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.9; font-size: 1rem; border: 1px solid var(--line); padding: 22px; border-radius: 9px; background: #fafbfe; }
+.sent-message { margin-bottom: 20px; }
+.sent-message>.button { margin-top: 17px; }
+.message-footer { margin-top: 28px; color: var(--muted); font-size: .75rem; line-height: 1.65; }
+.empty-state { padding: 50px 20px; text-align: center; max-width: 420px; margin: 0 auto; }
+.empty-symbol { display: inline-grid; place-items: center; height: 64px; width: 64px; border-radius: 18px; background: var(--purple-pale); color: var(--purple); margin-bottom: 22px; }
+.empty-symbol .icon { width: 29px; height: 29px; }
+.empty-state h3 { margin-bottom: 12px; font-size: 1.2rem; }
+.empty-state p { color: var(--muted); margin-bottom: 23px; }
+.empty-search { padding: 35px 12px; text-align: center; color: var(--muted); }
+.empty-search>.icon { display: block; margin: 0 auto 15px; }
+.empty-search strong { display: block; font-size: .875rem; color: var(--ink); }
+.empty-search p { font-size: .875rem; margin: 10px 0 20px; }
+.rule-list { display: grid; gap: 16px; }
+.rule-card { padding: 22px; border: 1px solid var(--line); border-radius: 10px; }
+.rule-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 19px; }
+.rule-symbol { color: var(--purple); padding: 8px; background: var(--purple-pale); border-radius: 8px; }
+.status-label { font-size: .875rem; color: var(--muted); background: #f1f3f7; padding: 4px 9px; border-radius: 5px; }
+.status-label.success-label { background: var(--green); color: #286449; }
+.rule-card h3 { margin-bottom: 10px; overflow-wrap: anywhere; }
+.rule-card p { color: var(--muted); font-size: .875rem; }
+.rule-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding-top: 15px; font-size: .875rem; color: var(--muted); }
+.rule-card-bottom .button { width: auto; }
+.rule-line { margin-top: 12px; }
+.storage-warning { padding: 11px 24px; color: #78581b; background: var(--amber); border-bottom: 1px solid #eddfbb; font-size: .875rem; line-height: 1.5; }
+.storage-warning:not([hidden])+.workspace { height: calc(100dvh - 121px); }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); max-width: min(90vw,650px); background: #2c3047; color: white; padding: 14px 20px; border-radius: 9px; box-shadow: 0 8px 30px #22233e25; z-index: 100; font-size: .875rem; line-height: 1.6; }
+dialog { width: calc(100% - 32px); max-width: 590px; padding: 0; border: 1px solid var(--line); border-radius: 15px; color: var(--ink); box-shadow: 0 25px 100px #24213c30; max-height: calc(100dvh - 48px); }
+dialog::backdrop { background: #25203c55; backdrop-filter: blur(4px); }
+.dialog-content { padding: 32px; }
+.dialog-content h2 { font-size: 1.6rem; }
+.dialog-actions { display: flex; gap: 12px; margin-top: 26px; }
+.skip-link { position: fixed; left: 15px; top: -70px; padding: 12px 18px; background: white; color: var(--purple-dark); z-index: 200; border: 1px solid var(--purple); border-radius: 5px; }
+.skip-link:focus { top: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.noscript { position: fixed; inset: 90px 20px; background: var(--amber); padding: 30px; }
+[hidden] { display: none!important; }
+@media(min-width:1700px) { .workspace { grid-template-columns: 330px minmax(0,1fr) 380px; padding: 26px 30px; gap: 23px; } .reader-pane { padding: 35px 42px; } }
+@media(max-width:1280px) { .workspace { grid-template-columns: 260px minmax(0,1fr) 310px; padding: 16px; gap: 13px; } .reader-pane { padding: 25px 23px; } .assistant-pane { padding: 22px 17px; } .topbar { padding: 0 22px; gap: 36px; } .topbar-end { gap: 15px; } .assistant-chip { display: none; } .mail-time { font-size: .75rem; } .mail-row-top { gap: 6px; } .mail-sender { flex-basis: 70px; } }
+@media(max-width:1080px) { .workspace { height: auto; min-height: calc(100dvh - 76px); grid-template-columns: 260px minmax(0,1fr); align-items: start; } .inbox-pane { position: sticky; top: 16px; height: calc(100dvh - 108px); grid-row: 1/3; } .reader-pane { min-height: 550px; overflow: visible; } .assistant-pane { grid-column: 2; overflow: visible; } .assistant-chip { display: inline-block; } .topnav { gap: 20px; } .topbar { gap: 30px; } .storage-warning:not([hidden])+.workspace { height: auto; } }
+@media(max-width:720px) { .topbar { height: 68px; padding: 0 14px; gap: 15px; flex-wrap: wrap; } .brand { font-size: 1.15rem; gap: 7px; } .brand-symbol { width: 29px; height: 29px; border-radius: 9px; font-size: 23px; } .topnav { gap: 12px; } .nav-item { font-size: .875rem; padding: 0 1px; } .topbar-end { gap: 9px; } .profile-avatar { display: none; } .quiet-button { font-size: .875rem; } .workspace { display: flex; flex-direction: column; padding: 12px; gap: 12px; } .pane { width: 100%; } .inbox-pane { position: static; height: auto; max-height: 325px; } .inbox-header { padding: 17px 16px 0; } .inbox-header>p { display: none; } .title-row { margin-bottom: 12px; } .mail-filters { padding: 9px 0; } .mail-list { display: flex; overflow-x: auto; gap: 5px; min-height: 112px; padding: 0 10px 10px; } .mail-row { min-width: 240px; width: 240px; } .reader-pane { min-height: 420px; padding: 25px 21px; } .assistant-pane { padding: 23px 21px; } .two-cols { grid-template-columns: 1fr; } .sender-line { flex-wrap: wrap; } .sender-line>time { margin-left: 47px; width: 100%; } .dialog-content { padding: 25px; } .dialog-actions { flex-direction: column; } .rule-card-bottom { flex-wrap: wrap; } }
+@media(prefers-reduced-motion:reduce) { *, *::before, *::after { scroll-behavior: auto!important; transition: none!important; } }
+@media(max-width:580px) { .topbar { height: auto; min-height: 68px; padding-top: 13px; gap: 0; } .topnav { order: 3; width: 100%; height: 43px; margin-top: 8px; justify-content: center; gap: 30px; } .topbar-end { padding-bottom: 0; } }
+
+</style>
+</head>
+<body>
+  <a href="#reader" class="skip-link">Skip to message</a>
+  <header class="topbar">
+    <button class="brand" data-action="inbox" aria-label="Aster Mail inbox"><span class="brand-symbol" aria-hidden="true">✳</span><span>Aster<span class="brand-light"> Mail</span></span></button>
+    <nav class="topnav" aria-label="Workspace"><button data-action="inbox" class="nav-item active" id="nav-inbox">Inbox <span class="nav-count" id="inbox-total">24</span></button><button data-action="sent" class="nav-item" id="nav-sent">Sent <span class="nav-count" id="sent-count" hidden>0</span></button><button data-action="rules" class="nav-item" id="nav-rules">Rules</button></nav>
+    <div class="topbar-end"><button class="quiet-button" data-action="reset-dialog">Reset</button><span class="avatar profile-avatar" aria-label="Alex Morgan">AM</span></div>
+  </header>
+  <div id="storage-warning" class="storage-warning" role="alert" hidden></div>
+  <main class="workspace" id="workspace">
+    <nav id="inbox" class="pane inbox-pane" aria-label="Email inbox"></nav>
+    <section id="reader" class="pane reader-pane" aria-label="Email message and task details" tabindex="-1"></section>
+    <aside id="assistant" class="pane assistant-pane" aria-label="Action assistant"></aside>
+  </main>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <div class="sr-only" id="announcer" role="status" aria-live="polite"></div>
+  <dialog id="reset-dialog" aria-labelledby="reset-title"><div class="dialog-content"><span class="eyebrow">START FRESH</span><h2 id="reset-title">Reset mailbox activity?</h2><p class="muted">Clear saved drafts, replies, checklist progress and correction rules? Your emails will be kept.</p><div class="dialog-actions"><button class="button secondary" data-action="close-reset">Keep my progress</button><button class="button primary" data-action="reset">Reset activity</button></div></div></dialog>
+  <dialog id="replace-draft-dialog" aria-labelledby="replace-title"><div class="dialog-content"><span class="eyebrow">CHANGE DRAFT</span><h2 id="replace-title">Replace your edited wording?</h2><p class="muted">Selecting a prepared draft replaces the current message text. The recipient and subject stay the same.</p><div class="dialog-actions"><button class="button secondary" data-action="cancel-template">Keep my wording</button><button class="button primary" data-action="confirm-template">Use prepared draft</button></div></div></dialog>
+  <noscript><div class="noscript">Enable JavaScript to open your inbox.</div></noscript>
+<script>
+(() => {
+'use strict';
+const REAL_MAILS = [
+  {
+    id:'real-longfeng',initials:'LF',color:'violet',sender:'Longfeng Forum',category:'Seminar',time:'15:59',received:'2026-11-24 15:59',
+    subject:'Long Feng Science Forum #351 · Seamless Prediction in Practice',preview:'Nov 27, 10:30–11:30 · Teaching Building D107',kind:'optional',
+    body:'Dear all,\n\nYou are cordially invited to the 351st Long Feng Science Forum seminar. Prof. Mengqian Lu from the Hong Kong University of Science and Technology will present “Seamless Prediction in Practice: Where AI Meets Dynamics to Empower Actionable Decisions Across Strategic Industries”.\n\nDate: Friday, November 27, 2026\nTime: 10:30–11:30, Beijing time\nVenue: Room 107, Teaching Building D\nHost: Prof. Li Qiu\nLanguage: English\n\nThe talk brings together physics-based understanding, artificial intelligence and decision science to turn complex Earth-system information into actionable decisions.\n\nWe look forward to seeing you.',
+    summary:'An optional seminar. Check the time, venue and topic before deciding whether to attend.',
+    facts:[{label:'Date and time',value:'November 27, 2026 · 10:30–11:30'},{label:'Venue',value:'Teaching Building D, Room 107'},{label:'Language',value:'English'}],
+    tasks:[{id:'decide',label:'Decide whether to attend the seminar'},{id:'prepare',label:'If attending, reserve the time and prepare questions'}],
+    events:[{id:'seminar',title:'Long Feng #351 · Seamless Prediction',start:'2026-11-27T10:30:00',end:'2026-11-27T11:30:00',location:'Teaching Building D, Room 107'}],
+    replyQuestion:'Does this seminar require advance registration, and will the slides be available afterwards?'
+  },
+  {
+    id:'real-boardgame',initials:'HC',color:'rose',sender:'Harmonia College Office',category:'Campus event',time:'15:57',received:'2026-11-24 15:57',
+    subject:'Harmonia GoodGame House · Board Game Corner, Session 21',preview:'Nov 29, 14:00–18:00 · B105 · Optional registration',kind:'optional',
+    body:'Dear Harmonians,\n\nBoard Game Corner is back for its 21st edition! Join us this Sunday afternoon for Blood on the Clocktower, a social deduction game full of bluffing and surprises.\n\nNew to the game? Our Storyteller will explain the rules before we start. Bring a friend and come play!\n\nDate: Sunday, November 29, 2026\nTime: 14:00–18:00\nVenue: Harmonia College Office, Room B105\nLanguage: Chinese\nCapacity: 12 participants\nOpen to all staff and students.\n\nSubmit the registration form if you would like to attend. The organizers will add registered participants on WeChat and invite them to the event group.\n\nSee you on Sunday!',
+    summary:'Participation is optional. Receiving this invitation does not mean you have to register.',
+    facts:[{label:'Date and time',value:'November 29, 2026 · 14:00–18:00'},{label:'Venue',value:'Harmonia College Office, Room B105'},{label:'Capacity',value:'12 participants'}],
+    tasks:[{id:'decide',label:'Decide whether to join Board Game Corner'},{id:'register',label:'If attending, complete the registration form'}],
+    events:[{id:'boardgame',title:'Harmonia · Blood on the Clocktower',start:'2026-11-29T14:00:00',end:'2026-11-29T18:00:00',location:'Harmonia College Office, Room B105'}],
+    registration:'https://v.wjx.cn/vm/O4hDKeQ.aspx',replyQuestion:'Are places still available for the November 29 session, and how will registration be confirmed?'
+  },
+  {
+    id:'real-hci-presentation',initials:'CT',color:'blue',sender:'Course Teaching Team',category:'Course',time:'15:51',received:'2026-11-24 15:51',
+    subject:'Final presentation schedule',preview:'Dec 7 or 9 · Check your assigned time slot',kind:'required',
+    body:'Dear students,\n\nFinal presentations are tentatively scheduled for December 7 and 9, from 08:30 to 09:54 on both days. Please check the attached schedule for your group’s presentation order and time slot.\n\nAll team members should attend in person and speak during the presentation. Each group has a maximum of seven minutes, including an overview and a live application demonstration.\n\nPlease prepare your slides and demonstration in advance and be ready to begin at your assigned time.\n\nRegards,\nThe teaching team',
+    summary:'Check your group’s assigned slot and prepare the presentation with your team. The session dates do not identify your individual slot.',
+    facts:[{label:'Session dates',value:'December 7 and 9 · 08:30–09:54'},{label:'Participation',value:'All team members attend and speak'},{label:'Time limit',value:'Seven minutes, including the demonstration'}],
+    tasks:[{id:'slot',label:'Check the group’s assigned presentation slot'},{id:'slides',label:'Prepare slides and the application demonstration'},{id:'rehearse',label:'Rehearse the presentation with the team'}],
+    attachments:[{name:'Presentation Schedule',text:'PRESENTATION SESSIONS\n\nSession A: December 7, 2026, 08:30–09:54.\nSession B: December 9, 2026, 08:30–09:54.\n\nEach group has seven minutes, including its demonstration. Please check the course timetable for your assigned group slot and room.'}],
+    events:[{id:'session-a',title:'Presentation session A · Check group slot',start:'2026-12-07T08:30:00',end:'2026-12-07T09:54:00',location:'Course presentation room'},{id:'session-b',title:'Presentation session B · Check group slot',start:'2026-12-09T08:30:00',end:'2026-12-09T09:54:00',location:'Course presentation room'}],
+    replyQuestion:'Could you confirm our group’s presentation date and time slot, and whether slides need to be submitted beforehand?'
+  },
+  {
+    id:'real-gsa-reading',initials:'GSA',color:'green',sender:'HSS Student Affairs',category:'Reading group',time:'15:32',received:'2026-11-24 15:32',
+    subject:'GSA Reading Group · Identity: Who Decides Who We Are?',preview:'Nov 29, 10:00–12:00 · TxC102 · About 20 places',kind:'optional',
+    body:'Dear students,\n\nThe second GSA reading group will explore identity. You are welcome to recommend a reading when you register. The organizers will review suggestions and invite volunteers to lead the discussion.\n\nThis is a student-led reading group, not a lecture. Links will be shared before the event. Reading the abstracts is enough to join; you do not need to read every paper in full.\n\nDate: Sunday, November 29, 2026\nTime: 10:00–12:00\nVenue: TxC102\nLanguage: Chinese\nCapacity: Approximately 20 participants, first come, first served\nOpen to students from all schools and programs.\n\nSelect “volunteer to lead” only if you would like to be a discussion leader. Otherwise, register as a participant.',
+    summary:'Joining the discussion and volunteering to lead it are separate choices. Reading the abstracts is enough for ordinary participants.',
+    facts:[{label:'Date and time',value:'November 29, 2026 · 10:00–12:00'},{label:'Venue',value:'TxC102'},{label:'Preparation',value:'Read the abstracts; leading is optional'}],
+    tasks:[{id:'decide',label:'Decide whether to join the reading group'},{id:'read',label:'If attending, read the abstracts beforehand'}],
+    events:[{id:'reading',title:'GSA Reading Group · Identity',start:'2026-11-29T10:00:00',end:'2026-11-29T12:00:00',location:'TxC102'}],
+    registration:'https://v.wjx.cn/vm/rXXi8hx.aspx',replyQuestion:'Are there places left for the reading group, and when will participants receive the reading abstracts?'
+  },
+  {
+    id:'real-qoder',initials:'SAI',color:'violet',sender:'School of Artificial Intelligence',category:'Workshop',time:'14:51',received:'2026-11-24 14:51',
+    subject:'TIDE × Qoder · Build Your First AI Hardware Project',preview:'Nov 28, 14:00–18:00 · TA302 · Bring your laptop',kind:'optional',
+    body:'Dear friends,\n\nWhat would you create with a hardware development board? TIDE Club invites you to the Qoder university maker camp. A professional instructor will introduce the board and demonstrate how to use Qoder to write, debug and deploy a working project.\n\nStudents from all programs and years are welcome. No previous coding or hardware experience is required.\n\nDate: Saturday, November 28, 2026\nTime: 14:00–18:00\nVenue: TA302\nEquipment: M5Stack development boards will be provided.\nPlease bring a laptop, power adapter, a USB Type-C cable that supports data transfer, and a power strip.\n\nAgenda: 14:00–15:00 check-in and setup; 15:00–16:30 building; 16:30–18:00 debugging and sharing.',
+    summary:'An optional hands-on workshop. If you join, bring a data-capable Type-C cable, not just a charging cable.',
+    facts:[{label:'Date and time',value:'November 28, 2026 · 14:00–18:00'},{label:'Venue',value:'TA302'},{label:'Bring',value:'Laptop, charger, data-capable Type-C cable and power strip'}],
+    tasks:[{id:'decide',label:'Decide whether to join the maker camp'},{id:'equipment',label:'Prepare a laptop, charger and data cable'}],
+    events:[{id:'workshop',title:'TIDE × Qoder Maker Camp',start:'2026-11-28T14:00:00',end:'2026-11-28T18:00:00',location:'TA302'}],
+    replyQuestion:'Are registrations still open, and should I install Qoder or prepare a development environment before the workshop?'
+  },
+  {
+    id:'real-shaw-adaptation',initials:'SH',color:'blue',sender:'Shaw Global Bridge Program',category:'Workshop',time:'14:34',received:'2026-11-24 14:34',
+    subject:'Academic Adaptation Workshop',preview:'Event date: September 11 · Past invitation',kind:'optional',expired:true,
+    body:'Dear all,\n\nWe hope your first week at university has gone well. The Shaw Global Bridge Program invites first-year students to an Academic Adaptation Workshop.\n\nThe session covers academic adjustment, learning Chinese and navigating culture shock.\n\nDate: September 11, 2026\nTime: 12:00–13:30; please arrive by 11:30 for check-in\nVenue: East 206, Administration Building (AB E206)\n\nWe look forward to meeting you.',
+    summary:'The event date has passed. A recent arrival in your inbox does not mean the event has been rescheduled.',
+    facts:[{label:'Event date',value:'September 11, 2026 · In the past'},{label:'Time',value:'12:00–13:30; check-in at 11:30'},{label:'Venue',value:'AB E206'}],
+    tasks:[{id:'review',label:'Review the date and dismiss the expired event suggestion'}],events:[],
+    replyQuestion:'The invitation lists September 11, 2026. Is there an updated workshop date or a new session?'
+  },
+  {
+    id:'real-grade-review',initials:'CT',color:'orange',sender:'Course Teaching Team',category:'Course',time:'13:25',received:'2026-11-24 13:25',
+    subject:'Assignment 2 results and grade review',preview:'Optional review requests due Nov 25 at 17:00',kind:'conditional',
+    body:'Dear students,\n\nAssignment 2 scores are now available.\n\nIf you wish to request a review, please contact us after class, by email or by direct WeChat message by 17:00 on Wednesday, November 25, 2026. Identify the grading criteria you wish to discuss and provide supporting reasons.\n\nA review may increase, decrease or leave your score unchanged. Additional issues identified during a review may also affect the score.\n\nAll scores are out of 100. The undergraduate mean is 86.29 and median 88.13. The graduate mean is 80.26 and median 81.00.\n\nBest regards,\nThe teaching team',
+    summary:'Requesting a review is optional. If you choose to do so, identify the relevant criteria and supporting reasons before the deadline.',
+    facts:[{label:'Review deadline',value:'November 25, 2026 · 17:00'},{label:'Include',value:'The criteria in question and supporting reasons'},{label:'Possible outcome',value:'An increase, a decrease or no change'}],
+    tasks:[{id:'review',label:'Read the score and feedback'},{id:'decide',label:'Decide whether to request a review'},{id:'reasons',label:'If requesting a review, prepare specific supporting reasons'}],
+    events:[{id:'deadline',title:'Assignment 2 review request deadline',start:'2026-11-25T17:00:00',end:'2026-11-25T17:15:00',location:'Email, WeChat or after class'}],
+    replyQuestion:'I would like to discuss an Assignment 2 grading criterion. Could you confirm how I should submit the criterion and supporting reasons for review?'
+  },
+  {
+    id:'real-ml-project',initials:'ML',color:'violet',sender:'DDA5001 Teaching Team',category:'Course',time:'10:41',received:'2026-11-24 10:41',
+    subject:'Machine Learning · Final Project Part II Released',preview:'Dec 11, 23:59 · One ZIP submission per group',kind:'required',
+    body:'Dear students,\n\nFinal Project Part II is now available on Blackboard. Please read the Project Handbook carefully.\n\nUse the same group as Part I. Workstation booking opens on Monday, November 30, 2026 and runs through Friday, December 11, 2026.\n\nOnly one member per group needs to submit part2-analysis.zip by 23:59 on Friday, December 11, 2026. Include the report PDF, analysis.json, code and run outputs.\n\nCode and data: https://github.com/CUHKSZ-Course/DDA5001-26Fall, under p2/.\n\nBest regards,\nThe teaching team',
+    summary:'Booking dates and the submission deadline are different. One group member should upload the complete ZIP before December 11 at 23:59.',
+    facts:[{label:'Submission deadline',value:'December 11, 2026 · 23:59'},{label:'File name',value:'part2-analysis.zip'},{label:'Submitter',value:'One member per group'},{label:'Workstation booking',value:'November 30–December 11, 2026'}],
+    tasks:[{id:'handbook',label:'Read the handbook and confirm the existing group'},{id:'book',label:'Book a workstation if needed'},{id:'package',label:'Package the report, analysis.json, code and run outputs'},{id:'submit',label:'Assign one member to submit the ZIP by December 11 at 23:59'}],
+    attachments:[{name:'Project Handbook · Part II',text:'PROJECT CHECKLIST\n\nUse your existing Part I group.\nWorkstation booking: November 30–December 11.\nSubmit: part2-analysis.zip.\nInclude: report PDF, analysis.json, source code and run outputs.\nOne member submits for the group.\nDeadline: December 11, 2026 at 23:59.\n\nRead the full project specification on Blackboard for experimental details.'}],
+    events:[{id:'booking',title:'Machine Learning workstation booking opens',start:'2026-11-30',end:'2026-12-01',allDay:true,location:'Course booking system'},{id:'deadline',title:'Machine Learning Part II submission deadline',start:'2026-12-11T23:59:00',end:'2026-12-12T00:00:00',location:'Blackboard'}],
+    replyQuestion:'Which run output files should be included in part2-analysis.zip, and are model weights required?'
+  },
+  {
+    id:'real-career-camp',initials:'DF',color:'orange',sender:'Duan Family College Office',category:'Careers',time:'11:07',received:'2026-11-24 11:07',
+    subject:'Empower Your Inner Strength · Career Camp 3.0',preview:'Nov 28, 15:00–18:00 · Career talks and mock interviews',kind:'optional',
+    body:'Dear students,\n\nCareer Camp 3.0 returns on Saturday, November 28. Meet experienced industry mentors and career advisers for an afternoon of practical preparation.\n\n15:00–15:40: Greater Bay Area recruitment talk.\n15:50–18:00: Individual mock interviews.\n15:50–18:00: Group mock interviews.\n\nThe two mock interview tracks run at the same time, so please choose the track that suits you. The camp offers resume advice, realistic practice and personalized feedback.\n\nVenue: Duan Family College activity spaces. Detailed room assignments will be shared with registered participants.',
+    summary:'The individual and group interview tracks run in parallel. Choose one track rather than adding both as consecutive events.',
+    facts:[{label:'Date and time',value:'November 28, 2026 · 15:00–18:00'},{label:'Individual interviews',value:'15:50–18:00'},{label:'Group interviews',value:'15:50–18:00 · Runs in parallel'}],
+    tasks:[{id:'decide',label:'Decide whether to join Career Camp'},{id:'track',label:'Choose the individual or group interview track'}],
+    events:[{id:'camp',title:'Career Camp 3.0',start:'2026-11-28T15:00:00',end:'2026-11-28T18:00:00',location:'Duan Family College activity spaces'}],
+    replyQuestion:'Where can I register for Career Camp, and how do I choose an interview track and confirm the room?'
+  },
+  {
+    id:'real-cambridge',initials:'LIB',color:'rose',sender:'University Library',category:'Seminar',time:'09:15',received:'2026-11-24 09:15',
+    subject:'Publishing Open Access in Cambridge STM Journals',preview:'Nov 24, 16:00–17:00 · LIB209 · Irene Gao',kind:'optional',
+    body:'Dear library users,\n\nJoin our Cambridge University Press session on publishing open access in science, technology and medicine journals.\n\nSpeaker: Irene Gao, Senior Training & Author Engagement Executive\nDate: November 24, 2026\nTime: 16:00–17:00\nVenue: LIB209, University Library\nLanguage: Chinese or English, adjusted to the audience\n\nThe session covers manuscript preparation, journal selection, open access, peer review, responses to reviewers and revision. It also introduces author support resources.\n\nFor further questions, you are welcome to book a one-to-one consultation with the library.',
+    summary:'An optional publishing session. Check the venue and time, or ask about follow-up materials and consultations.',
+    facts:[{label:'Date and time',value:'November 24, 2026 · 16:00–17:00'},{label:'Venue',value:'LIB209, University Library'},{label:'Language',value:'Chinese or English, adjusted to the audience'}],
+    tasks:[{id:'decide',label:'Decide whether to attend or request a consultation'}],
+    events:[{id:'lecture',title:'Publishing Open Access in Cambridge STM Journals',start:'2026-11-24T16:00:00',end:'2026-11-24T17:00:00',location:'LIB209, University Library'}],
+    replyQuestion:'Will slides or a recording be available, and how can I book a one-to-one publishing consultation?'
+  },
+  {
+    id:'real-lsa-talk',initials:'LSA',color:'blue',sender:'HSS Student Affairs',category:'Seminar',time:'19:03',received:'2026-11-23 19:03',
+    subject:'Beyond Questioning · Cantonese Interrogative Particles',preview:'Nov 25, 19:00–21:00 · TC211 · Winnie Chor',kind:'optional',
+    body:'Dear all,\n\nYou are invited to “Beyond Questioning: Cantonese Interrogative Particles and the Expression of Stance and Speaker Cognition”.\n\nHost: Prof. Yap Foong Ha\nSpeaker: Dr. Winnie Chor, Hong Kong Baptist University\nDate: Wednesday, November 25, 2026\nTime: 19:00–21:00\nVenue: TC211\n\nThe talk explores how Cantonese interrogative particles express attitudes, beliefs and speaker cognition beyond requests for information.\n\nPlease register using the event link if you would like to attend.',
+    summary:'An optional linguistics talk. Registration is an invitation, not a compulsory attendance task.',
+    facts:[{label:'Date and time',value:'November 25, 2026 · 19:00–21:00'},{label:'Venue',value:'TC211'},{label:'Speaker',value:'Dr. Winnie Chor, HKBU'}],
+    tasks:[{id:'decide',label:'Decide whether to attend the linguistics talk'},{id:'register',label:'If attending, complete the event registration'}],
+    events:[{id:'talk',title:'Beyond Questioning · Cantonese Interrogative Particles',start:'2026-11-25T19:00:00',end:'2026-11-25T21:00:00',location:'TC211'}],
+    registration:'https://v.wjx.cn/vm/myFNHLK.aspx',replyQuestion:'Does the talk require advance registration, and are students from other disciplines welcome?'
+  },
+  {
+    id:'real-vibe-competition',initials:'HSS',color:'violet',sender:'School of Humanities and Social Science',category:'Competition',time:'16:57',received:'2026-11-23 16:57',
+    subject:'AI Vibe Coding Competition · Call for Submissions',preview:'Individuals or teams of up to three · Working applications welcome',kind:'optional',
+    body:'Dear students,\n\nWe invite students from all programs to the AI Vibe Coding Competition. Work with AI through natural language to turn an idea into a usable website, tool or lightweight application.\n\nStart with a real user and a specific situation. Test your work with users and improve its functions and interactions based on feedback. Suggested topics include campus life, language and cross-cultural communication, learning support, accessibility and productivity.\n\nExplain who your application helps, what problem it solves, how to use it and what you changed after feedback.\n\nEnter individually or in a team of no more than three. Each participant may join only one submission. Document your AI collaboration, testing and improvements, and disclose existing project work or other assistance.\n\nRegistration and submission details will be shared by the organizers.',
+    summary:'Entry is optional. Confirm the team size and submission arrangements before committing to the competition.',
+    facts:[{label:'Team size',value:'Individual entry or a team of up to three'},{label:'Participation',value:'One submission per participant'},{label:'Include',value:'The user, problem, usage and improvements after feedback'}],
+    tasks:[{id:'team',label:'Decide whether to enter and confirm a team of up to three'},{id:'product',label:'Prepare a working application and usage instructions'},{id:'evidence',label:'Keep collaboration, testing and improvement notes'}],events:[],
+    replyQuestion:'Could you confirm the registration and submission deadlines, required materials and presentation arrangements?'
+  },
+  {
+    id:'real-robotics',initials:'ROB',color:'blue',sender:'Robotics Teaching Team',category:'Course',time:'12:24',received:'2026-11-23 12:24',
+    subject:'End-of-semester arrangements · Assignments, presentations and exam',preview:'Assignment Dec 7 · Report Dec 9 · Exam Dec 17',kind:'required',
+    body:'Dear all,\n\nThis announcement replaces earlier course schedule announcements.\n\nAssignment 3 is now available and is due on December 7.\n\nThe review and Q&A session is on November 26. Please prepare your questions.\n\nProject presentations take place on December 3 and 10. Check the timetable for your group’s slot. Each presentation lasts 10–12 minutes, followed by 3–5 minutes of Q&A. One member may deliver the presentation, but all members should participate in the Q&A.\n\nThe report deadline remains December 9 for all groups, regardless of presentation date. Describe individual contributions in both the presentation and report.\n\nThe final exam is on December 17. The exact time and venue will be announced separately.\n\nBest regards,\nThe teaching team',
+    summary:'Keep the assignment, report, presentation and exam dates separate. The report deadline does not move with your presentation date.',
+    facts:[{label:'Assignment 3',value:'Due December 7'},{label:'Presentations',value:'December 3 or 10 · 10–12 minutes plus Q&A'},{label:'Report',value:'Due December 9 for every group'},{label:'Final exam',value:'December 17 · Exact time and venue to follow'}],
+    tasks:[{id:'assignment',label:'Submit Assignment 3 by December 7'},{id:'slot',label:'Check the group’s presentation date and slot'},{id:'report',label:'Submit the report by December 9'},{id:'contribution',label:'Describe individual contributions'},{id:'exam',label:'Reserve December 17 and check the exam update'}],
+    attachments:[{name:'Project Presentation Schedule',text:'PRESENTATION ARRANGEMENTS\n\nDates: December 3 and December 10.\nPresentation: 10–12 minutes.\nQ&A: 3–5 minutes.\nAll reports are due on December 9.\n\nCheck the group timetable for your assigned date and time.'}],
+    events:[{id:'assignment',title:'Robotics Assignment 3 deadline',start:'2026-12-07',end:'2026-12-08',allDay:true,location:'Course submission system'},{id:'report',title:'Robotics report deadline',start:'2026-12-09',end:'2026-12-10',allDay:true,location:'Course submission system'},{id:'exam',title:'Robotics final exam · Time and venue to follow',start:'2026-12-17',end:'2026-12-18',allDay:true,location:'To be announced'}],
+    replyQuestion:'Could you confirm our group’s presentation slot and whether the December 17 exam time and venue have been announced?'
+  },
+  {
+    id:'real-printing',initials:'LIB',color:'green',sender:'University Library',category:'Workshop',time:'10:03',received:'2026-11-23 10:03',
+    subject:'Movable Type Printing Decoded Lab',preview:'Nov 26, 15:00–16:00 · Library Classroom 119',kind:'optional',
+    body:'Dear library users,\n\nJoin our Movable Type Printing Decoded workshop to explore a traditional craft through collaborative puzzles and hands-on practice.\n\nDate: Thursday, November 26, 2026\nTime: 15:00–16:00\nVenue: Interactive Classroom 119, University Library\nLanguage: Mandarin\n\nThe session combines a craft introduction, collaborative puzzle-solving and a printing activity.\n\nWe look forward to welcoming you.',
+    summary:'An optional cultural workshop. Check the one-hour time slot and Library Classroom 119 before deciding to join.',
+    facts:[{label:'Date and time',value:'November 26, 2026 · 15:00–16:00'},{label:'Venue',value:'Interactive Classroom 119, University Library'},{label:'Language',value:'Mandarin'}],
+    tasks:[{id:'decide',label:'Decide whether to attend the printing workshop'}],
+    events:[{id:'printing',title:'Movable Type Printing Decoded Lab',start:'2026-11-26T15:00:00',end:'2026-11-26T16:00:00',location:'University Library, Interactive Classroom 119'}],
+    replyQuestion:'Does the printing workshop require advance registration, and should participants bring any materials?'
+  },
+  {
+    id:'real-low-carbon',initials:'BF',color:'green',sender:'Buildings and Facilities Management Office',category:'Campus event',time:'09:00',received:'2026-11-23 09:00',
+    subject:'Go Low-Carbon, Act Together · Environmental Protection Week',preview:'Nov 23–27 · Exhibition locations change by day',kind:'optional',
+    body:'Dear colleagues and students,\n\nJoin our Energy Conservation and Environmental Protection Week from November 23 to 27. Explore campus sustainability, climate science and interactive activities.\n\nNovember 23–24: Student Centre entrance plaza, Lower Campus.\nNovember 25–26: Second-floor entrance plaza, Liwen Hall, Lower Campus.\nNovember 27: Muse College north plaza, Upper Campus.\n\nStudents, staff and families are welcome. Collect a stamp card at the activity desk and try puzzles, bicycle power generation, energy sorting games, coffee-ground planting and painted fans.\n\nParticipation is voluntary. Come along with friends whenever convenient.',
+    summary:'The exhibition changes location during the week. Match your chosen day to the right venue.',
+    facts:[{label:'Dates',value:'November 23–27, 2026'},{label:'November 25–26',value:'Liwen Hall, second-floor entrance plaza'},{label:'November 27',value:'Muse College north plaza'}],
+    tasks:[{id:'date',label:'Choose a day to visit'},{id:'venue',label:'Check the venue for that day'}],
+    events:[{id:'expo',title:'Environmental Protection Week · Liwen Hall',start:'2026-11-25',end:'2026-11-27',allDay:true,location:'Liwen Hall, second-floor entrance plaza'},{id:'last-day',title:'Environmental Protection Week · Muse College',start:'2026-11-27',end:'2026-11-28',allDay:true,location:'Muse College north plaza'}],
+    replyQuestion:'What are the daily opening hours, and do visitors need to reserve a stamp card in advance?'
+  },
+  {
+    id:'real-photowalk',initials:'PIC',color:'orange',sender:'PIC Photography Society',category:'Campus event',time:'13:09',received:'2026-11-22 13:09',
+    subject:'Dyeing Autumn · Fairy Lake Photowalk',preview:'Nov 29 or Dec 6 · 42 places per day · Choose one date',kind:'optional',
+    body:'Dear students,\n\nJoin PIC Photography Society for an autumn photowalk at Fairy Lake Botanical Garden. Beginners, phone photographers and anyone who enjoys nature are welcome.\n\nChoose one date: November 29 or December 6.\nCapacity: 42 participants per day, first come, first served.\nDeparture: 14:00 from the Muse College entrance, Upper Campus.\nReturn departure: 18:00; allow approximately 40 minutes for the drive.\nFees: Members 30 yuan; non-members 60 yuan, including membership. Fees support transport, supplies and insurance.\n\nBring comfortable walking shoes, sun protection, drinking water and a power bank. A phone camera is fine. If bringing a camera, consider a spare battery and camera bag.\n\nPlease register through the club’s event form.',
+    summary:'Choose one of the two dates. Exporting a calendar reminder does not register a place or pay the fee.',
+    facts:[{label:'Dates',value:'November 29 or December 6 · Choose one'},{label:'Travel',value:'Depart 14:00; return departure 18:00'},{label:'Fees',value:'Members: 30 yuan · Non-members: 60 yuan'}],
+    tasks:[{id:'date',label:'Choose November 29 or December 6'},{id:'register',label:'If joining, register and confirm the applicable fee'},{id:'equipment',label:'Prepare shoes, sun protection, water and a power bank'}],
+    events:[{id:'day-a',title:'Fairy Lake Photowalk · Date A',start:'2026-11-29T14:00:00',end:'2026-11-29T18:00:00',location:'Meet at Muse College entrance; destination Fairy Lake Botanical Garden'},{id:'day-b',title:'Fairy Lake Photowalk · Date B',start:'2026-12-06T14:00:00',end:'2026-12-06T18:00:00',location:'Meet at Muse College entrance; destination Fairy Lake Botanical Garden'}],
+    replyQuestion:'Which photowalk dates still have places available, and how do non-members pay the fee and receive registration confirmation?'
+  },
+  {
+    id:'real-hi-tech-fair',initials:'RA',color:'rose',sender:'Research Administration Office',category:'Exhibition',time:'16:50',received:'2026-11-20 16:50',
+    subject:'Invitation · The 28th China Hi-Tech Fair',preview:'Nov 26–28 · Bao’an · Free registration closes Nov 25 at noon',kind:'optional',
+    body:'Dear colleagues and students,\n\nThe 28th China Hi-Tech Fair takes place from November 26 to 28, 2026 at Shenzhen World Exhibition & Convention Center in Bao’an. Visit our joint university booth at Hall 16, F201.\n\nRegister before November 25 at 12:00 for free entry and save your registration confirmation. Registrations after that time require a 120-yuan ticket.\n\nThe visit guide includes the venue address, registration instructions, transport, parking and booth location.\n\nWe look forward to seeing you at the fair.',
+    summary:'The exhibition dates and free registration deadline are different. Completing a local checklist does not register an entry ticket.',
+    facts:[{label:'Exhibition dates',value:'November 26–28, 2026'},{label:'Venue and booth',value:'Shenzhen World, Bao’an · Hall 16, F201'},{label:'Free registration deadline',value:'November 25 at 12:00; 120 yuan afterwards'}],
+    tasks:[{id:'decide',label:'Decide whether to visit the fair'},{id:'register',label:'Register before November 25 at 12:00 for free entry'},{id:'proof',label:'Save the actual registration confirmation'}],
+    attachments:[{name:'Exhibition Visit Guide',text:'VISIT INFORMATION\n\nDates: November 26–28, 2026.\nVenue: Shenzhen World Exhibition & Convention Center, Bao’an.\nUniversity booth: Hall 16, F201.\nFree registration closes on November 25 at 12:00.\nSave your actual registration confirmation for entry.\n\nCheck the organizer’s visitor information for transport and parking.'}],
+    events:[{id:'registration',title:'Hi-Tech Fair free registration deadline',start:'2026-11-25T12:00:00',end:'2026-11-25T12:15:00',location:'Event registration portal'},{id:'fair',title:'28th China Hi-Tech Fair · Hall 16, F201',start:'2026-11-26',end:'2026-11-29',allDay:true,location:'Shenzhen World Exhibition & Convention Center, Bao’an'}],
+    replyQuestion:'If I register before noon on November 25, is the saved confirmation enough for free entry, and where can I find transport arrangements?'
+  }
+].sort((a,b)=>b.received.localeCompare(a.received));
+
+
+
+const MAILBOX_DATE = '2026-11-24';
+
+function getRealMail(id) { return REAL_MAILS.find(mail => mail.id === id); }
+function replyTemplate(mail, variant = 'original') {
+  return variant === 'revised'
+    ? `Hello,\n\nRegarding “${mail.subject}”, could you help me confirm the following? ${mail.replyQuestion}\n\nThank you for your help.`
+    : `Hello,\n\n${mail.replyQuestion}\n\nThank you.`;
+}
+
+function calendarFile(mail, event) {
+  const text = value => String(value ?? '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+  const utc = value => new Date(`${value}+08:00`).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
+  const dateField = event.allDay ? ';VALUE=DATE' : '';
+  const compact = value => event.allDay ? value.replace(/-/g,'') : utc(value);
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Aster Mail//Final App//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:${mail.id}-${event.id}@aster-mail.local`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')}`,`DTSTART${dateField}:${compact(event.start)}`,`DTEND${dateField}:${compact(event.end)}`,`SUMMARY:${text(event.title)}`,`LOCATION:${text(event.location)}`,`DESCRIPTION:${text('Created in Aster Mail. Exporting this reminder does not register, submit, pay or confirm attendance.')}`,'END:VEVENT','END:VCALENDAR',''];
+  const encoder=new TextEncoder();
+  return lines.map(line=>{
+    let chunk='',size=0,result='';
+    for(const char of line){
+      const bytes=encoder.encode(char).length;
+      if(size+bytes>75){result+=chunk+'\r\n';chunk=' ';size=1;}
+      chunk+=char;size+=bytes;
+    }
+    return result+chunk;
+  }).join('\r\n');
+}
+
+
+const STORAGE_KEY = 'aster-mail-final:v4';
+const ORIGINAL_BODY = 'The email says Friday at 17:00, but the attachment says Thursday. Which deadline applies?';
+const REVISED_BODY = 'Could you confirm which portfolio deadline applies: Thursday 17:00 in the guide or Friday 17:00 in the email? Thank you.';
+const DEFAULT_BODY = ORIGINAL_BODY;
+
+const MAILS = Object.freeze([
+  { id: 'recruitment', initials: 'RT', color: 'violet', time: '10:30', sender: 'Recruitment Team', subject: 'Interview and portfolio', preview: 'Confirm interview · Portfolio date conflict', received: 'Today, 10:30', category: 'Recruitment' },
+  { id: 'course', initials: 'CT', color: 'blue', time: '09:20', sender: 'Course Teaching Team', subject: 'Assignment 2 submission', preview: 'Submit PDF · Friday 17:00', received: 'Today, 09:20', category: 'Course' },
+  { id: 'workshop', initials: 'CC', color: 'rose', time: 'Yesterday', sender: 'Campus Clubs', subject: 'Optional design workshop', preview: 'Registration suggested', received: 'Yesterday', category: 'Campus' },
+  { id: 'library', initials: 'UL', color: 'green', time: 'Yesterday', sender: 'University Library', subject: 'Library hours update', preview: 'Extended hours for revision week', received: 'Yesterday', category: 'Campus', body: 'Hi Alex,\n\nThe library will stay open until 23:00 during revision week. Opening hours are available at the library entrance. This message is for your information.\n\nUniversity Library' },
+  { id: 'it', initials: 'IT', color: 'slate', time: 'Monday', sender: 'Campus IT', subject: 'Service maintenance', preview: 'Sunday, 02:00–04:00 · No action needed', received: 'Monday', category: 'Campus', body: 'Hi Alex,\n\nRoutine maintenance is scheduled for Sunday from 02:00 to 04:00. Campus services will resume automatically. No action is required.\n\nCampus IT' },
+  { id: 'services', initials: 'SS', color: 'orange', time: 'Monday', sender: 'Student Services', subject: 'Campus access reminder', preview: 'Your current access remains active', received: 'Monday', category: 'Campus', body: 'Hi Alex,\n\nPlease keep your existing student card with you when entering campus. Your current access remains active. This is an informational reminder.\n\nStudent Services' },
+  { id: 'careers', initials: 'CA', color: 'blue', time: 'Sunday', sender: 'Careers Centre', subject: 'Weekly opportunities digest', preview: 'Optional events and opportunities', received: 'Sunday', category: 'Recruitment', body: 'Hi Alex,\n\nThis week’s careers digest includes optional events and opportunities. Browse them when convenient; this digest does not assign you a task.\n\nCareers Centre' },
+]);
+
+const ALL_MAILS = Object.freeze([...REAL_MAILS, ...MAILS]);
+
+function initialReply(mail) {
+  return { draft: { id: `reply-${mail.id}`, to: mail.sender, subject: `Re: ${mail.subject}`.slice(0,160), body: replyTemplate(mail), variant: 'original' }, hasDraft: false, delivery: 'idle', retries: 0, receipt: null, outbox: [] };
+}
+
+function localToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function initialState() {
+  return {
+    version: 4,
+    course: { confirmed: false },
+    workshop: { removed: false, lastCorrection: null, rules: [] },
+    recruitment: {
+      deadline: 'pending', interviewCompleted: false, portfolioCompleted: false,
+      draft: { id: 'portfolio-clarification-v2', to: 'Recruitment Team', subject: 'Portfolio deadline', body: ORIGINAL_BODY, variant: 'original' },
+      hasDraft: false, delivery: 'idle', retries: 0, receipt: null, outbox: [],
+    },
+    realMails: Object.fromEntries(REAL_MAILS.map(mail => [mail.id, { verified: false, removed: false, lastCorrection: null, rules: [], completedTasks: [], exportedEvents: [], reply: initialReply(mail) }])),
+  };
+}
+
+const isText = value => typeof value === 'string';
+const isDraft = value => value && isText(value.id) && value.id.length > 0 && isText(value.to) && value.to.length > 0 && value.to.length <= 180
+  && isText(value.subject) && value.subject.length <= 160 && isText(value.body) && value.body.length <= 6000
+  && ['original', 'revised', 'custom'].includes(value.variant);
+const OUTCOMES = ['success', 'failure', 'unknown-delivered', 'unknown-not-delivered'];
+
+function validState(value) {
+  if (!value || value.version !== 4) return false;
+  const { course: c, workshop: w, recruitment: r } = value;
+  if (typeof c?.confirmed !== 'boolean' || typeof w?.removed !== 'boolean' || !Array.isArray(w.rules)) return false;
+  if (!w.rules.every(x => x && isText(x.id) && isText(x.context) && isText(x.expires) && typeof x.active === 'boolean')) return false;
+  if (w.lastCorrection !== null && (!w.lastCorrection || ![null, ...w.rules.map(x => x.id)].includes(w.lastCorrection.ruleId))) return false;
+  if (!r || r.deadline !== 'pending' || r.interviewCompleted !== false || r.portfolioCompleted !== false || !isDraft(r.draft)) return false;
+  if (typeof r.hasDraft !== 'boolean' || !['idle', 'draft', 'sending', 'failed', 'unknown', 'sent'].includes(r.delivery)) return false;
+  if (![0, 1].includes(r.retries) || !Array.isArray(r.outbox) || r.outbox.length > 1) return false;
+  if (!r.outbox.every(x => isDraft(x) && x.id === r.draft.id && isText(x.sentAt))) return false;
+  if (r.receipt !== null && (!r.receipt || r.receipt.id !== r.draft.id || typeof r.receipt.accepted !== 'boolean'
+    || !isDraft(r.receipt.message) || r.receipt.message.id !== r.draft.id || !isText(r.receipt.sentAt) || !OUTCOMES.includes(r.receipt.outcome))) return false;
+  if (['sending', 'unknown'].includes(r.delivery) && !r.receipt) return false;
+  if (r.delivery === 'sent' && (r.outbox.length !== 1 || r.hasDraft)) return false;
+  if (r.delivery !== 'sent' && r.outbox.length !== 0) return false;
+  if (r.draft.to !== 'Recruitment Team') return false;
+  if (!value.realMails || !REAL_MAILS.every(mail => validRealRecord(value.realMails[mail.id], mail))) return false;
+  return true;
+}
+
+function validRealRecord(record, mail) {
+  if (!record || typeof record.verified !== 'boolean' || typeof record.removed !== 'boolean') return false;
+  if (!Array.isArray(record.rules) || !record.rules.every(rule => rule && isText(rule.id) && isText(rule.context) && isText(rule.expires) && typeof rule.active === 'boolean')) return false;
+  if (record.lastCorrection !== null && (!record.lastCorrection || ![null, ...record.rules.map(x => x.id)].includes(record.lastCorrection.ruleId))) return false;
+  if (!Array.isArray(record.completedTasks) || !record.completedTasks.every(id => mail.tasks.some(task => task.id === id))) return false;
+  if (!Array.isArray(record.exportedEvents) || !record.exportedEvents.every(id => mail.events.some(event => event.id === id))) return false;
+  const r = record.reply;
+  if (!r || !isDraft(r.draft) || r.draft.to !== mail.sender || !['idle','draft','sending','failed','unknown','sent'].includes(r.delivery) || typeof r.hasDraft !== 'boolean' || ![0,1].includes(r.retries)) return false;
+  if (!Array.isArray(r.outbox) || r.outbox.length > 1 || !r.outbox.every(x => isDraft(x) && x.id === r.draft.id && isText(x.sentAt))) return false;
+  if (r.receipt !== null && (!r.receipt || r.receipt.id !== r.draft.id || typeof r.receipt.accepted !== 'boolean' || !isDraft(r.receipt.message) || r.receipt.message.id !== r.draft.id || !isText(r.receipt.sentAt) || !OUTCOMES.includes(r.receipt.outcome))) return false;
+  if (['sending','unknown'].includes(r.delivery) && !r.receipt) return false;
+  return r.delivery === 'sent' ? r.outbox.length === 1 && !r.hasDraft : r.outbox.length === 0;
+}
+
+function loadState(storage) {
+  try {
+    const raw = storage?.getItem(STORAGE_KEY);
+    if (!raw) return { state: initialState(), warning: storage ? '' : 'Browser storage is unavailable. Progress is kept for this visit only.' };
+    const parsed = JSON.parse(raw);
+    if (!validState(parsed)) throw new Error('Invalid saved state');
+    if (parsed.recruitment.delivery === 'sending') parsed.recruitment.delivery = 'unknown';
+    for (const record of Object.values(parsed.realMails)) if (record.reply.delivery === 'sending') record.reply.delivery = 'unknown';
+    return { state: parsed, warning: '' };
+  } catch {
+    return { state: initialState(), warning: 'Saved progress could not be read. Your inbox has been reset.' };
+  }
+}
+
+function saveState(storage, state) {
+  try { storage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
+  catch { return false; }
+}
+
+function validateRule({ context, expires, today = localToday() }) {
+  const trimmed = String(context ?? '').trim();
+  const date = String(expires ?? '');
+  const parsed = new Date(`${date}T00:00:00Z`);
+  if (!trimmed || trimmed.length > 240 || !/^\d{4}-\d{2}-\d{2}$/.test(date)
+    || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date || date < today) {
+    throw new Error('Add a context and an expiry date of today or later before previewing the rule.');
+  }
+  return { context: trimmed, expires: date };
+}
+
+function editable(r) {
+  if (['sending', 'unknown', 'sent'].includes(r.delivery)) throw new Error('Check the delivery status before changing or sending this draft.');
+}
+
+function checkMessage(r) {
+  if (!r.draft.subject.trim() || !r.draft.body.trim()) throw new Error('Add a subject and a message before continuing.');
+}
+
+function recordSuccess(r) {
+  if (!r.outbox.some(x => x.id === r.draft.id)) r.outbox.push({ ...r.receipt.message, sentAt: r.receipt.sentAt });
+  r.delivery = 'sent';
+  r.hasDraft = false;
+}
+
+function transition(previous, action) {
+  const state = structuredClone(previous);
+  if (action.mailId && !state.realMails[action.mailId]) throw new Error('Choose a valid email.');
+  const record = action.mailId ? state.realMails[action.mailId] : null;
+  const r = record ? record.reply : state.recruitment;
+  switch (action.type) {
+    case 'CONFIRM_COURSE': state.course.confirmed = true; break;
+    case 'CORRECT_WORKSHOP': {
+      if (state.workshop.removed) throw new Error('This suggestion has already been removed.');
+      let ruleId = null;
+      if (action.scope === 'future') {
+        const rule = validateRule(action);
+        ruleId = action.ruleId;
+        if (!isText(ruleId) || !ruleId || state.workshop.rules.some(x => x.id === ruleId)) throw new Error('A unique rule identifier is required.');
+        state.workshop.rules.push({ id: ruleId, ...rule, active: true });
+      } else if (action.scope !== 'current') throw new Error('Choose a correction scope.');
+      state.workshop.removed = true;
+      state.workshop.lastCorrection = { ruleId };
+      break;
+    }
+    case 'UNDO_WORKSHOP': {
+      if (!state.workshop.lastCorrection) break;
+      const { ruleId } = state.workshop.lastCorrection;
+      state.workshop.removed = false;
+      state.workshop.rules = state.workshop.rules.filter(rule => rule.id !== ruleId);
+      state.workshop.lastCorrection = null;
+      break;
+    }
+    case 'DISABLE_RULE': {
+      const rule = state.workshop.rules.find(x => x.id === action.id);
+      if (rule) rule.active = false;
+      break;
+    }
+    case 'SELECT_TEMPLATE':
+      editable(r);
+      if (!['original', 'revised'].includes(action.variant)) throw new Error('Choose an original or revised draft.');
+      r.draft.body = record ? replyTemplate(getRealMail(action.mailId), action.variant) : action.variant === 'revised' ? REVISED_BODY : ORIGINAL_BODY;
+      r.draft.variant = action.variant;
+      r.hasDraft = true;
+      r.delivery = 'draft';
+      r.receipt = null;
+      break;
+    case 'UPDATE_DRAFT':
+      editable(r);
+      if (isText(action.subject)) r.draft.subject = action.subject.slice(0, 160);
+      if (isText(action.body)) r.draft.body = action.body.slice(0, 6000);
+      r.draft.variant = 'custom';
+      r.hasDraft = true;
+      r.delivery = 'draft';
+      r.receipt = null;
+      break;
+    case 'SAVE_DRAFT':
+      if (!['sent', 'sending'].includes(r.delivery)) {
+        r.hasDraft = true;
+        if (r.delivery === 'idle') r.delivery = 'draft';
+      }
+      break;
+    case 'BEGIN_SEND': {
+      if (r.delivery === 'sent' || r.delivery === 'sending') break;
+      if (r.delivery === 'unknown') throw new Error('Delivery is unknown. Check sent status before retrying.');
+      checkMessage(r);
+      if (action.retry && (r.delivery !== 'failed' || r.retries >= 1)) throw new Error('The single retry for this draft has already been used. Keep the draft and review its status.');
+      if (r.delivery === 'failed' && !action.retry) throw new Error('Use the recovery action to retry this draft.');
+      if (!OUTCOMES.includes(action.outcome)) throw new Error('Choose a delivery outcome.');
+      if (action.retry) r.retries += 1;
+      r.receipt = { id: r.draft.id, accepted: ['success', 'unknown-delivered'].includes(action.outcome), message: structuredClone(r.draft), sentAt: action.sentAt ?? new Date().toISOString(), outcome: action.outcome };
+      r.delivery = 'sending';
+      r.hasDraft = true;
+      break;
+    }
+    case 'FINISH_SEND':
+      if (r.delivery !== 'sending') break;
+      if (r.receipt.outcome.startsWith('unknown')) r.delivery = 'unknown';
+      else if (r.receipt.accepted) recordSuccess(r);
+      else r.delivery = 'failed';
+      break;
+    case 'CHECK_DELIVERY':
+      if (r.delivery !== 'unknown') break;
+      if (r.receipt.accepted) recordSuccess(r);
+      else r.delivery = 'failed';
+      break;
+    case 'VERIFY_REAL':
+      if (!record) throw new Error('Choose an email.');
+      record.verified = true;
+      break;
+    case 'CORRECT_REAL': {
+      if (!record || record.removed) throw new Error('This suggestion has already been removed.');
+      let ruleId = null;
+      if (action.scope === 'future') {
+        const fields = validateRule(action);
+        ruleId = action.ruleId;
+        if (!isText(ruleId) || !ruleId || record.rules.some(x => x.id === ruleId)) throw new Error('A unique rule identifier is required.');
+        record.rules.push({id: ruleId, ...fields, active: true});
+      } else if (action.scope !== 'current') throw new Error('Choose a correction scope.');
+      record.removed = true;
+      record.lastCorrection = {ruleId};
+      break;
+    }
+    case 'UNDO_REAL':
+      if (record?.lastCorrection) {
+        record.rules = record.rules.filter(rule => rule.id !== record.lastCorrection.ruleId);
+        record.removed = false;
+        record.lastCorrection = null;
+      }
+      break;
+    case 'DISABLE_REAL_RULE': {
+      const rule = record?.rules.find(x => x.id === action.id);
+      if (rule) rule.active = false;
+      break;
+    }
+    case 'TOGGLE_REAL_TASK': {
+      if (!record || !getRealMail(action.mailId).tasks.some(task => task.id === action.taskId)) throw new Error('Choose a valid task.');
+      if (record.completedTasks.includes(action.taskId)) record.completedTasks = record.completedTasks.filter(id => id !== action.taskId);
+      else record.completedTasks.push(action.taskId);
+      break;
+    }
+    case 'EXPORT_REAL_EVENT':
+      if (!record || !getRealMail(action.mailId).events.some(event => event.id === action.eventId)) throw new Error('Choose a valid event.');
+      if (!record.exportedEvents.includes(action.eventId)) record.exportedEvents.push(action.eventId);
+      break;
+    case 'RESET': return initialState();
+    default: throw new Error(`Unknown action: ${action.type}`);
+  }
+  return state;
+}
+
+function realReader(ctx) {
+  const { mail, record, ui, persisted, h } = ctx;
+  const { escapeHTML:e, icon, button, notice, card } = h;
+  const reply = record.reply;
+  const head = `<div class="reader-topline"><span class="eyebrow">MESSAGE</span><span class="category-tag">${e(mail.category)}</span></div><h2 class="real-subject">${e(mail.subject)}</h2><div class="sender-line"><span class="sender-avatar ${mail.color}" aria-hidden="true">${mail.initials}</span><div><strong>${e(mail.sender)}</strong><span class="meta">To: you · ${mail.received}</span></div></div><div class="divider"></div>`;
+  const details = `<div class="section-heading"><h3>At a glance</h3></div><div class="stack">${mail.facts.map(fact=>card(e(fact.label),e(fact.value),'white')).join('')}</div>`;
+
+  function draftCard() {
+    const message=reply.delivery==='sent'?reply.outbox[0]:reply.draft;
+    const variant={original:'Original draft',revised:'Revised draft',custom:'Your edited draft'}[message.variant];
+    return `<div class="section-heading"><h3>${reply.delivery==='sent'?'Sent clarification':'Clarification draft'}</h3><span class="draft-variant">${variant}</span></div><div class="draft-preview" id="draft-preview"><div class="draft-address"><span>To</span><strong>${e(message.to)}</strong></div><div class="draft-address"><span>Subject</span><strong>${e(message.subject)}</strong></div><div class="draft-body">${e(message.body)}</div><div class="save-status">${icon(reply.delivery==='sent'?'check':'source')}${reply.delivery==='sent'?'Saved to Sent · On this device':persisted?'Saved in this browser · Not sent':'Kept for this visit · Not sent'}</div></div>`;
+  }
+
+  if(ui.panel==='real-draft-edit') return `<span class="eyebrow">CLARIFICATION / EDIT DRAFT</span><h2>Edit reply</h2><p class="muted">Draft saved as you type.</p><label class="field" for="draft-to">Recipient<input id="draft-to" readonly value="${e(reply.draft.to)}"></label><label class="field" for="draft-subject">Subject<input id="draft-subject" name="subject" maxlength="160" value="${e(reply.draft.subject)}" data-mail="${mail.id}"></label><label class="field" for="draft-body">Message<textarea id="draft-body" name="body" maxlength="6000" data-mail="${mail.id}">${e(reply.draft.body)}</textarea></label><div class="save-status" id="save-status" role="status">${persisted?'Draft saved in this browser':'Draft kept for this visit'} · Not sent</div>`;
+  if(ui.panel==='real-evidence') return head+details;
+  if(ui.panel==='real-attachment') {
+    const attachment=mail.attachments?.[ui.attachmentIndex??0];
+    return head+(attachment?`<span class="section-label">ATTACHMENT PREVIEW</span><h3>${e(attachment.name)}</h3><div class="attachment-preview">${e(attachment.text)}</div>`:notice('No attachment available','Contact the sender if you need further details.'));
+  }
+  if(ui.panel==='real-registration') return head+notice('Registration is your choice','Checking a task or exporting a reminder does not register a place. Complete the event form if you decide to attend.','purple')+(mail.registration?`<a class="button primary" href="${e(mail.registration)}" target="_blank" rel="noopener noreferrer">Open registration page</a><p class="helper">Opens the organizer’s website in a new tab.</p>`:`<p class="muted">A registration link is not included. Contact the organizer for the current arrangements.</p>`);
+
+  let content=head+`<div class="message-body real-message"><p>${e(mail.body)}</p></div>`;
+  if(mail.expired) content+=notice('This event has passed','The event date is September 11. A recent arrival in your inbox does not mean it has been rescheduled.','warning');
+  if(mail.attachments?.length) content+=`<span class="section-label">ATTACHMENTS</span><div class="stack">${mail.attachments.map((attachment,index)=>`<button class="card attachment" data-action="real-attachment" data-index="${index}"><span class="attachment-symbol">${icon('source')}</span><span><strong>${e(attachment.name)}</strong><span class="card-copy">Open preview</span></span></button>`).join('')}</div>`;
+  if(['real-draft-review','real-send-confirm','real-failed'].includes(ui.panel)||reply.hasDraft||reply.delivery==='sent') content+=draftCard();
+  if(ui.panel==='real-preview') content+=notice('Preview the change',`Remove only the suggested actions for this email. The message, checked tasks and exported reminders stay unchanged. ${ui.scope==='future'?`Create one rule for “${e(ui.context)}”, expiring ${e(ui.expires)}.`:'No future rule will be created.'}`,'purple');
+  content+=`<div class="section-heading"><h3>Your checklist</h3><span>${record.completedTasks.length}/${mail.tasks.length} checked</span></div><div class="task-checklist">${mail.tasks.map(task=>`<label class="task-check-row"><input type="checkbox" data-real-task="${task.id}" data-mail="${mail.id}" ${record.completedTasks.includes(task.id)?'checked':''}><span>${e(task.label)}</span></label>`).join('')}</div>`;
+  if(mail.events.length) content+=`<div class="section-heading"><h3>Dates and reminders</h3><span>Asia / Shanghai</span></div><div class="event-list">${mail.events.map(event=>`<div class="event-row"><span class="event-icon">${icon('clock')}</span><div><strong>${e(event.title)}</strong><small>${e(event.start.replace('T',' '))} · ${e(event.location)}</small></div>${button('real-calendar',record.exportedEvents.includes(event.id)?'Export again':'Add to calendar','secondary',`data-event="${event.id}"`)}</div>`).join('')}</div>`;
+  return content;
+}
+
+function realAssistant(ctx) {
+  const { mail,record,ui,h }=ctx;
+  const { escapeHTML:e,button,card,heading }=h;
+  const r=record.reply;
+  const stack=content=>`<div class="stack">${content}</div>`;
+  const back=button('real-back','Back to email');
+  if(r.delivery==='sending') return heading('Sending clarification…')+stack(card('Your draft is protected','The recipient, subject and message stay intact until delivery is confirmed.','purple')+button('noop','Sending…','primary','disabled'));
+  if(r.delivery==='unknown'&&!['real-evidence','real-correct','real-preview','real-attachment'].includes(ui.panel)) return heading('Check before retrying.')+stack(card('Delivery status unknown','The reply may have been accepted. Check its status before sending again.','warning')+button('check-delivery','Check sent status','primary',`data-mail="${mail.id}"`)+button('inbox','Return to inbox'));
+  if(ui.panel==='real-evidence') return heading('Message details')+stack(card(record.verified?'Details confirmed':'Review pending',e(mail.summary),record.verified?'success':'purple')+button('real-verify',record.verified?'Details confirmed':'Confirm these details','primary',record.verified?'disabled':'')+back);
+  if(ui.panel==='real-attachment'||ui.panel==='real-registration') return heading('Message details')+stack(button('real-evidence','Review key details','primary')+back);
+  if(ui.panel==='real-correct') return heading('Choose the scope.')+stack(card('This email only, by default',`Remove the suggested actions for “${e(mail.subject)}”. The email stays in your inbox.`,'purple')+`<label class="choice ${ui.scope==='current'?'selected':''}"><input type="radio" name="real-scope" value="current" ${ui.scope==='current'?'checked':''}><span><strong>Current email only</strong><small>Other messages, tasks and rules stay unchanged.</small></span></label><label class="choice ${ui.scope==='future'?'selected':''}"><input type="radio" name="real-scope" value="future" ${ui.scope==='future'?'checked':''}><span><strong>Add a scoped rule</strong><small>Set an explicit context and expiry.</small></span></label>`+(ui.scope==='future'?`<label class="field" for="real-rule-context">Context<input id="real-rule-context" maxlength="240" value="${e(ui.context)}" placeholder="e.g. Optional board games this term"></label><label class="field" for="real-rule-expires">Expires<input id="real-rule-expires" type="date" value="${e(ui.expires)}"></label>`:'')+button('real-preview','Preview correction','primary')+button('real-cancel','Cancel'));
+  if(ui.panel==='real-preview') return heading('Review the correction.')+stack(card('Original email kept','Remove this suggestion only. Cancelling does not change anything.','purple')+card(ui.scope==='future'?'One scoped rule':'Current email only',ui.scope==='future'?`${e(ui.context)} · Expires ${e(ui.expires)}`:'No future rule will be created.','white')+button('real-confirm-correction','Confirm correction','primary')+button('real-correct','Back to scope')+button('real-cancel','Cancel'));
+  if(ui.panel==='real-draft-edit') return heading('Edit reply')+stack(button('review-draft','Review reply','primary')+button('save-draft','Save draft and return'));
+  if(ui.panel==='real-draft-review') return heading('Review clarification')+stack(card(`To: ${e(r.draft.to)}`,'Review the recipient and selected draft in the center pane.','purple')+(r.delivery==='failed'?button('retry-send','Retry once','primary',r.retries?'disabled':''):button('request-send','Send reply','primary'))+button(r.draft.variant==='revised'?'restore-original':'use-revised',r.draft.variant==='revised'?'Restore original draft':'Use revised draft')+button('edit-draft','Edit draft text')+button('save-draft','Save draft and return'));
+  if(ui.panel==='real-send-confirm') return heading('Confirm reply')+stack(card(e(r.draft.to),e(r.draft.subject),'white')+`<p class="helper">Save this reply to Sent on this device?</p>`+button('confirm-send','Confirm reply','primary')+button('cancel-send','Back to review'));
+  if(ui.panel==='real-failed') return heading('Reply could not be sent')+stack(card('No message sent. Draft saved.','The recipient, subject and selected wording are retained.','failure')+button('retry-send',r.retries?'Retry already used':'Retry once','primary',r.retries?'disabled':'')+button('return-with-draft','Return with draft saved'));
+  let content=card(mail.kind==='required'?'Action needed':mail.kind==='conditional'?'If you choose to act':'Optional invitation',e(mail.summary),mail.expired?'warning':mail.kind==='required'?'purple':'white');
+  if(record.removed) content+=card('Suggestion removed','The email, checked tasks and exported reminders are unchanged.','success')+button('real-undo','Undo correction','primary');
+  else content+=button('real-evidence',record.verified?'Review confirmed details':'Review key details',record.verified?'secondary':'primary')+button('real-correct','This is not my to-do');
+  if(r.delivery==='sent') content+=card('Clarification sent once','The underlying tasks have not been marked complete.','success')+button('sent','View sent reply');
+  else content+=button(r.hasDraft?'resume-draft':'prepare-reply',r.hasDraft?'Resume saved draft':'Prepare clarification',record.verified?'primary':'secondary')+(r.delivery==='failed'?button('review-failure','Review failed send'):'');
+  if(mail.kind!=='required') content+=button('real-registration','Participation details');
+  content+=button('inbox','Return to inbox');
+  return heading(record.verified?'Details confirmed':'Suggested actions')+stack(content);
+}
+
+
+
+
+const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+const paths = {
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
+  source: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  edit: '<path d="m16 3 5 5-12 12-6 1 1-6Z M14 5l5 5"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/>',
+  shield: '<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z"/><path d="m8 12 3 3 5-6"/>',
+  send: '<path d="m21 3-7 18-4-7-7-4Z M10 14l5-5"/>',
+  clip: '<path d="m8 13 6-6a3 3 0 0 1 4 4l-8 8a5 5 0 0 1-7-7l9-9"/>',
+  rules: '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="8" cy="18" r="2" fill="currentColor"/>',
+};
+const icon = (name, className = '') => `<svg class="icon ${className}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] ?? paths.mail}</svg>`;
+const buttonIcons = { 'confirm-course': 'check', 'course-evidence': 'source', 'confirm-correction': 'check', 'undo-correction': 'clock', 'correct-workshop': 'edit', 'compare-dates': 'source', 'prepare-reply': 'edit', 'resume-draft': 'edit', 'confirm-send': 'send', 'request-send': 'send', 'check-delivery': 'shield', 'edit-draft': 'edit' };
+const button = (action, label, kind = 'secondary', extra = '') => `<button class="button ${kind}" data-action="${action}" ${extra}>${buttonIcons[action] ? icon(buttonIcons[action]) : ''}<span>${label}</span></button>`;
+const card = (title, body, kind = '', extra = '') => `<div class="card ${kind} ${extra}"><strong>${title}</strong><div class="card-copy">${body}</div></div>`;
+const notice = (title, body, kind = 'neutral') => `<div class="notice ${kind}"><strong>${title}</strong><div class="card-copy">${body}</div></div>`;
+
+function createApp(options = {}) {
+  const doc = options.document ?? globalThis.document;
+  let storage = options.storage;
+  if (storage === undefined) {
+    try { storage = doc.defaultView.localStorage; } catch { storage = null; }
+  }
+  const loaded = loadState(storage);
+  let state = loaded.state;
+  let warning = loaded.warning;
+  let persisted = !warning;
+  const freshUI = () => ({ mail: ALL_MAILS[0].id, panel: 'real', scope: 'current', context: '', expires: '', error: '', query: '', filter: 'all', category: 'all', pendingTemplate: null, sending: false, attachmentIndex: 0 });
+  let ui = freshUI();
+  let toastTimer;
+  let pending = Promise.resolve();
+  let destroyed = false;
+  const delay = options.delay ?? (ms => new Promise(resolve => setTimeout(resolve, ms)));
+
+  function activeRealId() { return getRealMail(ui.mail)?.id ?? null; }
+  function replyFor(mailId = activeRealId()) { return mailId ? state.realMails[mailId].reply : state.recruitment; }
+  function realContext() { return {mail: getRealMail(ui.mail), record: state.realMails[ui.mail], ui, persisted, h: {escapeHTML, icon, button, card, notice, heading: assistantHeading}}; }
+  function sentMessages() { return [...state.recruitment.outbox.map(message => ({...message, mailId:'recruitment'})), ...REAL_MAILS.flatMap(mail => state.realMails[mail.id].reply.outbox.map(message => ({...message,mailId:mail.id})))].sort((a,b) => b.sentAt.localeCompare(a.sentAt)); }
+  function allRules() { return [...state.workshop.rules.map(rule=>({...rule,mailId:null})), ...REAL_MAILS.flatMap(mail=>state.realMails[mail.id].rules.map(rule=>({...rule,mailId:mail.id})))]; }
+  function unknownReplies() { return [...(state.recruitment.delivery==='unknown'?[{id:'recruitment',subject:state.recruitment.draft.subject}]:[]), ...REAL_MAILS.filter(mail=>state.realMails[mail.id].reply.delivery==='unknown').map(mail=>({id:mail.id,subject:mail.subject}))]; }
+
+  function announce(message) { doc.querySelector('#announcer').textContent = message; }
+  function toast(message) {
+    const node = doc.querySelector('#toast');
+    node.textContent = message;
+    node.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { node.hidden = true; }, 3500);
+    announce(message);
+  }
+
+  function updateWarning() {
+    const node = doc.querySelector('#storage-warning');
+    node.textContent = warning;
+    node.hidden = !warning;
+  }
+
+  function dispatch(action) {
+    state = transition(state, action);
+    persisted = saveState(storage, state);
+    if (!persisted) warning = 'Browser storage is unavailable. Your changes are kept for this visit, but may be lost when you close or refresh the page.';
+    updateWarning();
+    options.onState?.(structuredClone(state));
+  }
+
+  function select(mail, panel) {
+    ui.mail = mail;
+    ui.panel = panel ?? (getRealMail(mail) ? 'real' : mail);
+    ui.error = '';
+    render();
+  }
+
+  function assistantHeading(title) {
+    return `<div class="assistant-masthead"><span class="assistant-mark" aria-hidden="true">✳</span><span>Action assistant</span></div><h2 id="assistant-title" tabindex="-1">${title}</h2>`;
+  }
+
+  function needsReview(mail) {
+    const record=state.realMails[mail.id];
+    return record ? !record.removed && (!record.verified || record.completedTasks.length<mail.tasks.length || ['failed','unknown'].includes(record.reply.delivery))
+      : mail.id==='recruitment' || (mail.id==='course'&&!state.course.confirmed) || (mail.id==='workshop'&&!state.workshop.removed);
+  }
+
+  function categoryOf(mail) {
+    if(mail.kind==='required'||mail.kind==='conditional'||mail.id==='course')return 'course';
+    if(getRealMail(mail.id)||mail.id==='workshop')return 'events';
+    return 'other';
+  }
+
+  function filteredMails() {
+    return ALL_MAILS.filter(mail=>{
+      const matches=`${mail.sender} ${mail.subject} ${mail.preview} ${mail.body??''}`.toLowerCase().includes(ui.query.trim().toLowerCase());
+      return matches && (ui.category==='all'||categoryOf(mail)===ui.category) && (ui.filter==='all'||needsReview(mail));
+    });
+  }
+
+  function mailListHTML() {
+    const mails = filteredMails();
+    return mails.length ? mails.map(mail => {
+      let preview = mail.preview;
+      const record = state.realMails[mail.id];
+      if (record?.removed) preview = 'Suggestion removed · Email kept';
+      else if (record?.reply.delivery==='sent') preview = 'Clarification sent · Tasks still open';
+      else if (record?.reply.delivery==='unknown') preview = 'Delivery unknown · Check before retrying';
+      else if (record?.reply.hasDraft) preview = 'Draft saved · Not sent';
+      else if (record?.verified) preview = 'Details confirmed · '+mail.preview;
+      if (mail.id === 'course' && state.course.confirmed) preview = 'Interpretation confirmed · Task open';
+      if (mail.id === 'workshop' && state.workshop.removed) preview = 'Suggestion removed · Email kept';
+      if (mail.id === 'recruitment') {
+        if (state.recruitment.delivery === 'sent') preview = 'Clarification sent · Deadline pending';
+        else if (state.recruitment.delivery === 'unknown') preview = 'Delivery unknown · Check status';
+        else if (state.recruitment.hasDraft) preview = 'Draft saved · Deadline pending';
+      }
+      return `<button class="mail-row${ui.mail === mail.id ? ' active' : ''}" data-action="mail" data-mail="${mail.id}" aria-controls="reader assistant" ${ui.mail === mail.id ? 'aria-current="true"' : ''}><span class="mail-row-top"><span class="sender-avatar ${mail.color}" aria-hidden="true">${mail.initials}</span><span class="mail-sender">${escapeHTML(mail.sender)}</span><span class="mail-time">${mail.time}</span></span><span class="mail-subject">${escapeHTML(mail.subject)}</span><span class="mail-preview">${escapeHTML(preview)}</span></button>`;
+    }).join('') : `<div class="empty-search">${icon('search')}<strong>No matching messages</strong><p>Try another search or show all mail.</p>${button('clear-search', 'Show all mail')}</div>`;
+  }
+
+  function inboxHTML() {
+    return `<div class="inbox-header"><div class="title-row"><h1>Inbox</h1><span class="total-count">${ALL_MAILS.length}</span></div><label class="search-field">${icon('search')}<input id="mail-search" type="search" placeholder="Search your mail" value="${escapeHTML(ui.query)}" aria-label="Search your mail" autocomplete="off"></label><label class="category-filter">Category<select id="mail-category"><option value="all" ${ui.category==='all'?'selected':''}>All categories</option><option value="course" ${ui.category==='course'?'selected':''}>Courses and projects</option><option value="events" ${ui.category==='events'?'selected':''}>Events and invitations</option><option value="other" ${ui.category==='other'?'selected':''}>Other messages</option></select></label><div class="mail-filters" role="group" aria-label="Filter messages"><button data-action="filter-all" aria-pressed="${ui.filter==='all'}">All mail</button><button data-action="filter-review" aria-pressed="${ui.filter==='review'}">Needs review</button></div><div class="list-meta"><span>Newest first</span><span id="mail-count">${filteredMails().length} messages</span></div></div><div class="mail-list" id="mail-list">${mailListHTML()}</div>`;
+  }
+
+  function messageHeading(mail) {
+    return `<div class="reader-topline"><span class="eyebrow">MESSAGE</span><span class="category-tag">${mail.category}</span></div><h2>${mail.subject}</h2><div class="sender-line"><span class="sender-avatar ${mail.color}" aria-hidden="true">${mail.initials}</span><div><strong>${mail.sender}</strong><span class="meta">To: Alex Morgan</span></div><time>${mail.received}</time></div><div class="divider"></div>`;
+  }
+
+  function courseReader() {
+    const evidence = ui.panel === 'course-evidence';
+    return messageHeading(MAILS.find(x => x.id === 'course')) + `<div class="message-body"><p>Hi Alex,</p><p>Please submit Assignment 2 as a PDF via Blackboard by Friday at 17:00.</p><p class="muted">The appendix is optional.</p></div>`
+      + (evidence ? `<span class="section-label">REQUIREMENT IN THE ORIGINAL MESSAGE</span><div class="evidence"><span class="source-heading">COURSE TEACHING TEAM · BLACKBOARD INSTRUCTIONS</span><blockquote><mark>“Please submit Assignment 2 as a PDF through Blackboard by Friday at 17:00.”</mark></blockquote><p class="muted">The appendix is optional.</p></div>` : `<span class="section-label">REQUIREMENT CHECK</span><div class="two-cols">${card('Deliverable', 'Assignment 2 as a PDF via Blackboard.')}${card('Deadline', 'Friday at 17:00. Submission is still outstanding.')}</div>${card('Course Teaching Team', 'This message contains the course requirement. Confirmation in Aster Mail records your interpretation; it does not submit your assignment.', 'white')}`)
+      + (state.course.confirmed ? notice('Interpretation confirmed', 'You confirmed the requirement. The course email remains in the inbox. Assignment 2 has not been submitted.', 'success') : '');
+  }
+
+  function workshopReader() {
+    const preview = ui.panel === 'workshop-preview';
+    return messageHeading(MAILS.find(x => x.id === 'workshop')) + `<div class="message-body"><p>Hi Alex,</p><p>Registration is optional. Students who want to attend can use the registration link.</p><p>If you do not plan to attend, there is nothing to do.</p></div><span class="section-label">INVITATION CONTEXT</span><div class="two-cols">${card('Who needs to register?', 'Only students who plan to attend the design workshop.', 'white')}${card('What happens to the email?', 'The invitation remains available after a correction.', 'white')}</div>`
+      + (preview ? notice('Preview: what will change', `Remove the registration suggestion for this message. ${ui.scope === 'future' ? `Create one rule for “${escapeHTML(ui.context)}”, expiring ${escapeHTML(ui.expires)}.` : 'No future rule will be created.'} The original email and all other tasks stay unchanged.`, 'purple') : '')
+      + (state.workshop.removed ? notice('Effect on the task list', 'The registration suggestion has been removed for this message. The original invitation is unchanged.', 'success') : '');
+  }
+
+  function recruitmentBody() {
+    return `<div class="message-body"><p>Hi Alex,</p><p>Please confirm your interview by <strong>Wednesday at 12:00</strong>. Submit your portfolio by <strong>Friday at 17:00</strong>.</p><p class="muted">The attached guide contains portfolio instructions.</p></div><button class="card attachment" data-action="attachment-evidence"><span class="attachment-symbol">${icon('source')}</span><span><strong>Candidate_Guide.pdf</strong><span class="card-copy">2 pages · Page 1 available · Page 2 not read</span></span>${icon('clip')}</button>`;
+  }
+
+  function draftPreview(kind = 'Saved draft') {
+    const r = state.recruitment;
+    const sent = r.delivery === 'sent';
+    const draft = sent ? r.outbox[0] : r.draft;
+    const variant = { original: 'Original draft', revised: 'Revised draft', custom: 'Your edited draft' }[draft.variant];
+    return `<div class="section-heading"><h3>${kind}</h3><span class="draft-variant">${variant}</span></div><div class="draft-preview" id="draft-preview"><div class="draft-address"><span>To</span><strong>${escapeHTML(draft.to)}</strong></div><div class="draft-address"><span>Subject</span><strong>${escapeHTML(draft.subject)}</strong></div><div class="draft-body">${escapeHTML(draft.body)}</div><div class="save-status">${icon(sent ? 'check' : 'source')}${sent ? 'Saved to Sent · On this device' : persisted ? 'Saved in this browser · Not sent' : 'Kept for this visit · Not sent'}</div></div>`;
+  }
+
+  function recruitmentReader() {
+    const r = state.recruitment;
+    const heading = messageHeading(MAILS.find(x => x.id === 'recruitment'));
+    if (ui.panel === 'draft-edit') {
+      return `<span class="eyebrow">CLARIFICATION / EDIT TEXT</span><h2>Edit reply</h2><p class="muted">Draft saved as you type.</p><label class="field" for="draft-to">Recipient<input id="draft-to" value="Recruitment Team" readonly></label><label class="field" for="draft-subject">Subject<input id="draft-subject" name="subject" maxlength="160" value="${escapeHTML(r.draft.subject)}" autocomplete="off"></label><label class="field" for="draft-body">Message<textarea id="draft-body" name="body" maxlength="6000" spellcheck="true">${escapeHTML(r.draft.body)}</textarea></label><div id="save-status" class="save-status" role="status">${persisted ? 'Draft saved in this browser' : 'Draft kept for this visit'} · Not sent</div>${notice('Portfolio deadline is still pending', 'Editing a clarification does not resolve the conflicting dates or complete the portfolio task.', 'warning')}`;
+    }
+    if (['draft-review', 'send-confirm'].includes(ui.panel)) {
+      return heading + recruitmentBody() + draftPreview('Clarification draft') + notice('The date is still unconfirmed', 'Sending a question does not confirm the deadline, submit your portfolio or complete the interview task.', 'warning');
+    }
+    let extra = '';
+    if (ui.panel === 'email-evidence') {
+      extra = `<span class="section-label">EMAIL DETAILS</span><div class="evidence"><span class="source-heading">RECRUITMENT TEAM · MESSAGE</span><blockquote><mark>“Submit your portfolio by Friday at 17:00.”</mark></blockquote><div class="source-page">Email body · The email lists this date</div></div>`;
+    } else if (ui.panel === 'attachment-evidence') {
+      extra = `<span class="section-label">ATTACHMENT DETAILS</span><div class="evidence"><span class="source-heading">CANDIDATE_GUIDE.PDF · PAGE 1 OF 2</span><blockquote><mark>“Submit your portfolio by Thursday at 17:00.”</mark></blockquote><div class="source-page">Page 1 · Page 2 not read</div></div>${notice('Incomplete attachment coverage', 'This excerpt is not a full document review. The dates do not establish one confirmed deadline.', 'warning')}`;
+    } else if (ui.panel === 'date-compare') {
+      extra = `<span class="section-label">COMPARE THE DATES</span><div class="two-cols">${card('Email body · Friday 17:00', '“Submit your portfolio by Friday at 17:00.”', 'purple')}${card('Candidate_Guide.pdf · p. 1', '“Submit your portfolio by Thursday at 17:00.”', 'purple')}</div>${notice('Attachment coverage · 1 of 2 pages', 'Page 2 was not read. These excerpts do not establish a single confirmed date.', 'warning')}`;
+    } else if (r.delivery === 'sent') {
+      extra = draftPreview('Clarification sent') + notice('A question sent. A date still pending.', 'The portfolio has not been submitted and the interview task is still outstanding.', 'warning');
+    } else if (r.hasDraft) {
+      extra = draftPreview('Saved draft');
+      if (r.delivery === 'failed') extra += notice('No message sent', 'The reply could not be saved. The recipient, subject and selected wording are retained.', 'failure');
+      if (r.delivery === 'unknown') extra += notice('Delivery status unknown', 'Check sent status before trying again. Your draft is protected while delivery is uncertain.', 'warning');
+    }
+    return heading + recruitmentBody() + extra;
+  }
+
+  function readerHTML() {
+    if (getRealMail(ui.mail)) return realReader(realContext());
+    if (ui.mail === 'sent') return sentReader();
+    if (ui.mail === 'rules') return rulesReader();
+    if (ui.mail === 'course') return courseReader();
+    if (ui.mail === 'workshop') return workshopReader();
+    if (ui.mail === 'recruitment') return recruitmentReader();
+    const mail = MAILS.find(x => x.id === ui.mail);
+    return messageHeading(mail) + `<div class="message-body"><p>${escapeHTML(mail.body)}</p></div>`;
+  }
+
+  function sentReader() {
+    const messages=sentMessages();
+    const unknown=unknownReplies();
+    return `<span class="eyebrow">REPLIES</span><h2>Sent</h2><div class="divider"></div>${unknown.map(mail=>notice('Delivery status unknown',escapeHTML(mail.subject),'warning')+button('check-delivery','Check sent status','primary',`data-mail="${mail.id}"`)).join('')}${messages.length ? messages.map(message=>`<article class="draft-preview sent-message"><div class="draft-address"><span>To</span><strong>${escapeHTML(message.to)}</strong></div><div class="draft-address"><span>Subject</span><strong>${escapeHTML(message.subject)}</strong></div><div class="draft-body">${escapeHTML(message.body)}</div><div class="save-status">Saved to Sent · ${escapeHTML(new Date(message.sentAt).toLocaleString('en-GB'))}</div>${button('mail','View email','secondary',`data-mail="${message.mailId}"`)}</article>`).join('') : `<div class="empty-state"><span class="empty-symbol">${icon('send')}</span><h3>No replies yet</h3></div>`}`;
+  }
+
+  function rulesReader() {
+    const rules = allRules();
+    return `<span class="eyebrow">YOUR PREFERENCES</span><h2>Correction rules</h2><p class="muted">Every rule has an explicit context, an expiry and an off switch.</p><div class="divider"></div>${rules.length ? `<div class="rule-list">${rules.map(rule => `<article class="rule-card"><div class="rule-card-top"><span class="rule-symbol">${icon('rules')}</span><span class="status-label ${rule.active && rule.expires >= localToday() ? 'success-label' : ''}">${!rule.active ? 'Turned off' : rule.expires < localToday() ? 'Expired' : 'Active'}</span></div><h3>${escapeHTML(rule.context)}</h3><p>${escapeHTML(rule.mailId ? getRealMail(rule.mailId).subject : 'Optional design workshop')}</p><div class="rule-card-bottom"><span>Expires ${escapeHTML(rule.expires)}</span>${rule.active && rule.expires >= localToday() ? button('disable-rule', 'Turn off rule', 'secondary', `data-rule="${escapeHTML(rule.id)}" ${rule.mailId?`data-mail="${rule.mailId}"`:''}`) : ''}</div></article>`).join('')}</div>` : `<div class="empty-state"><span class="empty-symbol">${icon('rules')}</span><h3>No rules yet.</h3><p>New rules will appear here.</p>${button('mail', 'Review board game invitation', 'primary','data-mail="real-boardgame"')}</div>`}`;
+  }
+
+  function courseAssistant() {
+    if (ui.panel === 'course-evidence') {
+      return assistantHeading('Course requirement') + `<div class="stack">${card('Email body · Complete', 'PDF via Blackboard by Friday at 17:00.', 'purple')}<p class="helper">Confirming the interpretation does not submit or complete the assignment.</p>${button('confirm-course', state.course.confirmed ? 'Interpretation confirmed' : 'Confirm interpretation', 'primary', state.course.confirmed ? 'disabled' : '')}${button('course-back', 'Back to course action')}</div>`;
+    }
+    return assistantHeading(state.course.confirmed ? 'Interpretation confirmed' : 'Course action') + `<div class="stack">${card('Submit Assignment 2', `Friday 17:00 · ${state.course.confirmed ? 'Interpretation confirmed' : 'Needs confirmation'}<br>Task not completed.`, state.course.confirmed ? 'success' : '')}<p class="helper">${state.course.confirmed ? 'You confirmed the requirement. The assignment itself is still outstanding.' : 'Review the requirement before confirming your interpretation.'}</p>${button('course-evidence', state.course.confirmed ? 'Review confirmed details' : 'Review requirement', 'primary')}${button('inbox', 'Return to inbox')}</div>`;
+  }
+
+  function workshopAssistant() {
+    const w = state.workshop;
+    if (ui.panel === 'workshop-scope') {
+      return assistantHeading('Review correction scope') + `<div class="stack"><p class="helper">Remove the workshop suggestion. Choose how far this correction should apply.</p><label class="choice ${ui.scope === 'current' ? 'selected' : ''}"><input type="radio" name="scope" value="current" ${ui.scope === 'current' ? 'checked' : ''}><span><strong>Current email only</strong><small>No future rule. Other tasks stay unchanged.</small></span></label><label class="choice ${ui.scope === 'future' ? 'selected' : ''}"><input type="radio" name="scope" value="future" ${ui.scope === 'future' ? 'checked' : ''}><span><strong>Future rule </strong><small>Add a context and expiry. Review before applying.</small></span></label></div>${ui.scope === 'future' ? `<label class="field" for="rule-context">Context<input id="rule-context" maxlength="240" placeholder="e.g. Optional design workshops this term" value="${escapeHTML(ui.context)}"></label><label class="field" for="rule-expires">Expires<input id="rule-expires" type="date" min="${new Date().toISOString().slice(0, 10)}" value="${escapeHTML(ui.expires)}"></label>` : ''}<div class="stack" style="margin-top:14px">${button('preview-correction', 'Preview correction', 'primary')}${button('workshop-cancel', 'Cancel')}</div>`;
+    }
+    if (ui.panel === 'workshop-preview') {
+      return assistantHeading('Review the correction') + `<div class="stack">${card('Remove workshop registration', 'The task suggestion will be removed. The original email stays in the inbox.')}${card(ui.scope === 'future' ? 'Current email + one rule' : 'Current email only', ui.scope === 'future' ? `${escapeHTML(ui.context)}<br>Expires ${escapeHTML(ui.expires)}. Undo will remove only this correction’s rule.` : 'No future rule will be created.', 'white')}${button('confirm-correction', 'Confirm correction', 'primary')}${button('workshop-back-scope', 'Back to scope')}${button('workshop-cancel', 'Cancel')}</div>`;
+    }
+    if (ui.panel === 'workshop-rules') {
+      return assistantHeading('Correction rules') + `<div class="stack">${w.rules.length ? w.rules.map(rule => card(escapeHTML(rule.context), `Expires ${escapeHTML(rule.expires)} · ${rule.active && rule.expires >= new Date().toISOString().slice(0, 10) ? 'Active' : 'Inactive'}${rule.active ? `<div class="rule-line">${button('disable-rule', 'Turn off this rule', 'secondary', `data-rule="${escapeHTML(rule.id)}"`)}</div>` : ''}`, 'white')).join('') : card('No future rules', 'This correction applies to the current email only.')}${button('workshop-back', 'Back to workshop')}</div>`;
+    }
+    if (w.removed) {
+      return assistantHeading('Workshop item removed') + `<div class="stack">${card('Suggestion removed', 'Original email kept. Other tasks are unchanged.', 'success')}${card(w.lastCorrection?.ruleId ? 'Current email + one rule' : 'Current email only', w.lastCorrection?.ruleId ? 'This correction created one scoped rule. You can review or turn it off.' : 'No future rule was created.', 'white')}${card('What Undo restores', 'Restores this suggestion only and removes only the rule created by this correction.', 'white')}${button('undo-correction', 'Undo correction', 'primary')}${button('workshop-rules', 'Review correction rules')}${button('inbox', 'Return to inbox')}</div>`;
+    }
+    return assistantHeading('Workshop registration') + `<div class="stack">${card('Optional workshop', 'Registration is a suggestion. Only register if you plan to attend.')}${button('correct-workshop', 'This is not my to-do', 'primary')}${button('inbox', 'Return to inbox')}<p class="helper">Correcting a suggestion never deletes the original email.</p></div>`;
+  }
+
+  function recruitmentAssistant() {
+    const r = state.recruitment;
+    if (r.delivery === 'sending') return assistantHeading('Sending clarification…') + `<div class="stack">${card('Your reply is on its way', 'The draft stays protected until the delivery result is known.', 'purple')}${button('noop', 'Sending…', 'primary', 'disabled')}</div>`;
+    if (r.delivery === 'unknown' && !['email-evidence', 'attachment-evidence', 'date-compare'].includes(ui.panel)) {
+      return assistantHeading('Check before retrying.') + `<div class="stack">${card('Delivery status unknown', 'The reply may have been accepted. Do not send it again yet.', 'warning')}${card('Your draft is protected', 'Recipient, subject and selected wording are kept. Editing and retrying are paused until the result is checked.', 'white')}${button('check-delivery', 'Check sent status', 'primary')}${button('inbox', 'Return to inbox')}</div>`;
+    }
+    if (['email-evidence', 'attachment-evidence'].includes(ui.panel)) {
+      return assistantHeading(ui.panel === 'email-evidence' ? 'Email date' : 'Attachment date') + `<div class="stack">${card(ui.panel === 'email-evidence' ? 'Friday 17:00' : 'Thursday 17:00', ui.panel === 'email-evidence' ? 'Date stated in the original message.' : 'Date stated on page 1. Page 2 has not been read.', 'purple')}${button('compare-dates', 'Back to comparison', 'primary')}${button('recruitment-back', 'Back to recruitment tasks')}</div>`;
+    }
+    if (ui.panel === 'date-compare') {
+      return assistantHeading('Compare the dates') + `<div class="stack">${card('Email body · Friday 17:00', 'Portfolio submission date in the message.', 'purple')}${card('Attachment p. 1 · Thursday 17:00', 'Different date in Candidate_Guide.pdf.', 'purple')}${card('Page 2 not read', 'Coverage incomplete. No date confirmed.', 'warning')}${button('email-evidence', 'Review the email date')}${button('attachment-evidence', 'Open attachment page 1')}${button('keep-pending', 'Keep pending', 'primary')}${button('recruitment-back', 'Back to recruitment tasks')}</div>`;
+    }
+    if (ui.panel === 'draft-edit') {
+      return assistantHeading('Edit reply') + `<div class="stack">${card('Portfolio deadline pending', 'The conflicting dates still need clarification.', 'warning')}${button('review-draft', 'Review reply', 'primary')}${button('save-draft', 'Save draft and return')}</div>`;
+    }
+    if (ui.panel === 'draft-review') {
+      const templateAction = r.draft.variant === 'revised' ? 'restore-original' : 'use-revised';
+      const templateLabel = r.draft.variant === 'revised' ? 'Restore original draft' : 'Use revised draft';
+      return assistantHeading('Review clarification') + `<div class="stack">${card('To: Recruitment Team', `Subject: ${escapeHTML(r.draft.subject)} · Unsent draft`, 'white')}${card('Check the reply preview', 'Review the recipient and selected draft in the center pane.', 'purple')}${card('Portfolio deadline pending', 'Drafting does not send a message.', 'warning')}${r.delivery === 'failed' ? button('retry-send', 'Retry once', 'primary', r.retries >= 1 ? 'disabled' : '') : button('request-send', 'Send reply', 'primary')}${button(templateAction, templateLabel)}${button('edit-draft', 'Edit draft text')}${button('save-draft', 'Save draft and return')}</div>`;
+    }
+    if (ui.panel === 'send-confirm') {
+      return assistantHeading('Confirm reply') + `<div class="stack">${card('Recruitment Team', escapeHTML(r.draft.subject), 'white')}<p class="helper">Save this reply to Sent on this device?</p>${button('confirm-send', 'Confirm reply', 'primary')}${button('cancel-send', 'Back to review')}</div>`;
+    }
+    if (ui.panel === 'send-failed') {
+      return assistantHeading('Reply could not be sent') + `<div class="stack">${card('No message sent. Draft saved.', 'Recipient, subject and selected wording are retained.', 'failure')}${card('A definite failure', 'It is safe to try this draft once more. The portfolio deadline is still pending.', 'warning')}${button('retry-send', r.retries ? 'Retry already used' : 'Retry once', 'primary', r.retries >= 1 ? 'disabled' : '')}${button('return-with-draft', 'Return with draft saved')}</div>`;
+    }
+    if (r.delivery === 'sent') {
+      return assistantHeading('Clarification sent.') + `<div class="stack">${card('Reply sent once', 'To: Recruitment Team · Saved locally', 'success')}${card('Portfolio deadline still pending', 'Portfolio not submitted. Interview not completed.', 'warning')}${button('sent', 'View sent reply', 'primary')}${button('compare-dates', 'Compare dates')}${button('inbox', 'Return to inbox')}</div>`;
+    }
+    return assistantHeading('Two tasks. One conflict.') + `<div class="stack">${card('Confirm interview', 'Wednesday 12:00 · Task not completed.')}${card('Submit portfolio', 'Deadline pending · Portfolio not submitted', 'warning')}${button('compare-dates', 'Check portfolio date', r.hasDraft ? 'secondary' : 'primary')}${r.hasDraft ? button('resume-draft', 'Resume saved draft', 'primary') : button('prepare-reply', 'Prepare clarification reply')}${r.delivery === 'failed' ? button('review-failure', 'Review failed send') : ''}${r.delivery === 'failed' ? '<p class="helper">The last attempt failed. Your draft is saved.</p>' : ''}${button('inbox', 'Return to inbox')}</div>`;
+  }
+
+  function assistantHTML() {
+    if (getRealMail(ui.mail)) return realAssistant(realContext());
+    if (ui.mail === 'sent') return assistantHeading('Reply activity') + `<div class="stack">${state.recruitment.delivery === 'unknown' ? card('One reply needs a status check', 'Delivery is not confirmed. Check before retrying.', 'warning') + button('check-delivery', 'Check sent status', 'primary') : button('start-recruitment', 'Review recruitment tasks', 'primary')}${button('inbox', 'Return to inbox')}</div>`;
+    if (ui.mail === 'rules') return assistantHeading('Manage rules') + `<div class="stack">${button('start-workshop', 'Review workshop action', 'primary')}${button('inbox', 'Return to inbox')}</div>`;
+    if (ui.mail === 'course') return courseAssistant();
+    if (ui.mail === 'workshop') return workshopAssistant();
+    if (ui.mail === 'recruitment') return recruitmentAssistant();
+    return assistantHeading('No action identified') + `<div class="stack">${card('For your information', 'No tasks found in this message.')}${button('inbox', 'Return to inbox', 'primary')}</div>`;
+  }
+
+  function render() {
+    doc.querySelector('#inbox').innerHTML = inboxHTML();
+    doc.querySelector('#reader').innerHTML = readerHTML();
+    doc.querySelector('#assistant').innerHTML = assistantHTML() + (ui.error ? `<div class="field-error" role="alert">${escapeHTML(ui.error)}</div>` : '');
+    for (const name of ['inbox', 'sent', 'rules']) {
+      const active = name === 'inbox' ? !['sent', 'rules'].includes(ui.mail) : ui.mail === name;
+      doc.querySelector(`#nav-${name}`)?.classList.toggle('active', active);
+      if (active) doc.querySelector(`#nav-${name}`)?.setAttribute('aria-current', 'page');
+      else doc.querySelector(`#nav-${name}`)?.removeAttribute('aria-current');
+    }
+    const sentCount = doc.querySelector('#sent-count');
+    sentCount.textContent = sentMessages().length;
+    sentCount.hidden = !sentMessages().length;
+    doc.querySelector('#inbox-total').textContent = ALL_MAILS.length;
+    updateWarning();
+  }
+
+  function ensureDraft(mailId = activeRealId()) {
+    const r = replyFor(mailId);
+    if (!r.draft.subject.trim() || !r.draft.body.trim()) throw new Error('Add a subject and a message before continuing.');
+  }
+
+  function saveDraftAndReturn() {
+    const mailId = activeRealId();
+    dispatch({ type: 'SAVE_DRAFT', mailId });
+    select(mailId ?? 'recruitment');
+    toast(persisted ? 'Draft saved. No message sent.' : 'Draft kept for this visit. Browser storage unavailable.');
+  }
+
+  function send(outcome = 'success', retry = false) {
+    const mailId=activeRealId();
+    const targetMail=mailId ?? 'recruitment';
+    if (ui.sending || ['sent', 'sending'].includes(replyFor(mailId).delivery)) return pending;
+    ensureDraft(mailId);
+    dispatch({ type: 'BEGIN_SEND', outcome, retry, mailId });
+    const draftId = replyFor(mailId).draft.id;
+    ui.sending = true;
+    ui.error = '';
+    ui.mail = targetMail;
+    ui.panel = mailId ? 'real' : 'recruitment';
+    render();
+    pending = (async () => {
+      await delay(650);
+      if (destroyed) return;
+      if (replyFor(mailId).draft.id !== draftId) return;
+      dispatch({ type: 'FINISH_SEND', mailId });
+      ui.sending = false;
+      if (ui.mail === targetMail) ui.panel = replyFor(mailId).delivery === 'failed' ? (mailId ? 'real-failed' : 'send-failed') : (mailId ? 'real' : 'recruitment');
+      render();
+      const messages = { failed: 'No message sent. Your draft is kept for recovery.', sent: 'Clarification sent once. Underlying tasks remain open.', unknown: 'Delivery is unknown. Check sent status before retrying.' };
+      toast(messages[replyFor(mailId).delivery]);
+    })().catch(error => {
+      ui.sending = false;
+      ui.error = error.message;
+      render();
+    });
+    return pending;
+  }
+
+  function useTemplate(variant) {
+    const mailId = activeRealId();
+    if (replyFor(mailId).draft.variant === 'custom') {
+      ui.pendingTemplate = {variant,mailId};
+      doc.querySelector('#replace-draft-dialog').showModal();
+      return;
+    }
+    dispatch({ type: 'SELECT_TEMPLATE', variant, mailId });
+    select(mailId ?? 'recruitment', mailId ? 'real-draft-review' : 'draft-review');
+    toast(variant === 'revised' ? 'Revised draft selected. Nothing sent.' : 'Original draft restored. Nothing sent.');
+  }
+
+  function refreshInbox() {
+    doc.querySelector('#inbox').innerHTML = inboxHTML();
+  }
+
+  function downloadCalendar(mail, event) {
+    const text = calendarFile(mail,event);
+    const filename = `${event.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.ics`;
+    if (options.onDownload) options.onDownload({filename,text});
+    else {
+      const win = doc.defaultView;
+      const url = win.URL.createObjectURL(new win.Blob([text],{type:'text/calendar;charset=utf-8'}));
+      const link = doc.createElement('a');
+      link.href=url; link.download=filename; doc.body.append(link); link.click(); link.remove();
+      win.setTimeout(()=>win.URL.revokeObjectURL(url),30000);
+    }
+    dispatch({type:'EXPORT_REAL_EVENT',mailId:mail.id,eventId:event.id});
+    render();
+    toast('Calendar file exported. Registration and tasks remain unchanged.');
+  }
+
+  function handleRealAction(action,target) {
+    const mailId = activeRealId();
+    const mail = getRealMail(mailId);
+    switch(action) {
+      case 'real-back': case 'real-cancel': select(mailId); break;
+      case 'real-evidence': select(mailId,'real-evidence'); break;
+      case 'real-verify': dispatch({type:'VERIFY_REAL',mailId}); select(mailId); toast('Details confirmed. No task was automatically completed.'); break;
+      case 'real-correct':
+        if (ui.panel!=='real-preview') {ui.scope='current';ui.context='';ui.expires='';}
+        select(mailId,'real-correct'); break;
+      case 'real-preview':
+        if(ui.scope==='future') validateRule({context:ui.context,expires:ui.expires});
+        select(mailId,'real-preview'); break;
+      case 'real-confirm-correction':
+        dispatch({type:'CORRECT_REAL',mailId,scope:ui.scope,context:ui.context,expires:ui.expires,ruleId:`rule-${mailId}-${Date.now()}`});
+        select(mailId);toast('Suggestion removed. Email kept. Undo is available.');break;
+      case 'real-undo': dispatch({type:'UNDO_REAL',mailId});select(mailId);toast('Correction undone. Other messages and tasks are unchanged.');break;
+      case 'real-attachment': ui.attachmentIndex=Number(target.dataset.index ?? 0);select(mailId,'real-attachment');break;
+      case 'real-registration': select(mailId,'real-registration');break;
+      case 'real-calendar': {
+        const event=mail.events.find(event=>event.id===target.dataset.event);
+        if(event)downloadCalendar(mail,event);
+        break;
+      }
+    }
+  }
+
+  function onClick(event) {
+    const target = event.target.closest?.('[data-action]');
+    if (!target || target.disabled) return;
+    const action = target.dataset.action;
+    ui.error = '';
+    try {
+      if (action.startsWith('real-')) {handleRealAction(action,target);doc.querySelector('#assistant-title')?.focus({preventScroll:true});return;}
+      switch (action) {
+        case 'noop': return;
+        case 'mail': select(target.dataset.mail); break;
+        case 'inbox': select(ALL_MAILS[0].id); break;
+        case 'sent': select('sent'); break;
+        case 'rules': select('rules'); break;
+        case 'filter-all': ui.filter = 'all'; refreshInbox(); doc.querySelector('[data-action="filter-all"]').focus(); return;
+        case 'filter-review': ui.filter = 'review'; refreshInbox(); doc.querySelector('[data-action="filter-review"]').focus(); return;
+        case 'clear-search': ui.query = ''; ui.filter = 'all'; ui.category='all'; refreshInbox(); doc.querySelector('#mail-search').focus(); return;
+        case 'reset-dialog':
+          if (ui.sending) { toast('Wait for the reply to finish before resetting.'); return; }
+          doc.querySelector('#reset-dialog').showModal(); return;
+        case 'close-reset': doc.querySelector('#reset-dialog').close(); return;
+        case 'reset':
+          if (ui.sending) return;
+          dispatch({ type: 'RESET' });
+          ui = freshUI();
+          doc.querySelector('#reset-dialog').close(); render(); toast('Workspace reset. All 24 messages are unchanged.'); break;
+        case 'start-course': select('course'); break;
+        case 'start-workshop': select('workshop'); break;
+        case 'start-recruitment': select('recruitment'); break;
+        case 'course-evidence': select('course', 'course-evidence'); break;
+        case 'course-back': select('course'); break;
+        case 'confirm-course': dispatch({ type: 'CONFIRM_COURSE' }); select('course'); toast('Interpretation confirmed. Assignment not completed.'); break;
+        case 'correct-workshop': ui.scope = 'current'; ui.context = ''; ui.expires = ''; select('workshop', 'workshop-scope'); break;
+        case 'workshop-back-scope': select('workshop', 'workshop-scope'); break;
+        case 'workshop-cancel': select('workshop'); toast('Correction cancelled. No task or rule was changed.'); break;
+        case 'preview-correction':
+          if (ui.scope === 'future') validateRule({ context: ui.context, expires: ui.expires });
+          select('workshop', 'workshop-preview'); break;
+        case 'confirm-correction':
+          dispatch({ type: 'CORRECT_WORKSHOP', scope: ui.scope, context: ui.context, expires: ui.expires, ruleId: `workshop-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` });
+          select('workshop'); toast('Suggestion removed. Original email kept. Undo is available.'); break;
+        case 'undo-correction': dispatch({ type: 'UNDO_WORKSHOP' }); select('workshop'); toast('Workshop suggestion restored. Only this correction was undone.'); break;
+        case 'workshop-rules': select('workshop', 'workshop-rules'); break;
+        case 'disable-rule': dispatch({ type: target.dataset.mail ? 'DISABLE_REAL_RULE' : 'DISABLE_RULE', mailId:target.dataset.mail, id: target.dataset.rule }); render(); toast('Rule turned off.'); break;
+        case 'workshop-back': select('workshop'); break;
+        case 'compare-dates': select('recruitment', 'date-compare'); break;
+        case 'email-evidence': select('recruitment', 'email-evidence'); break;
+        case 'attachment-evidence': select('recruitment', 'attachment-evidence'); break;
+        case 'keep-pending': select('recruitment'); toast('Portfolio deadline kept pending. No real-world task completed.'); break;
+        case 'recruitment-back': select('recruitment'); break;
+        case 'prepare-reply': {const mailId=activeRealId();dispatch({ type: 'SAVE_DRAFT',mailId });select(mailId??'recruitment',mailId?'real-draft-review':'draft-review');break;}
+        case 'edit-draft':
+          if (['sending', 'unknown', 'sent'].includes(replyFor().delivery)) throw new Error('Check delivery status before editing this draft.');
+          select(activeRealId()??'recruitment',activeRealId()?'real-draft-edit':'draft-edit');break;
+        case 'resume-draft': select(activeRealId()??'recruitment',activeRealId()?'real-draft-review':'draft-review');break;
+        case 'use-revised': useTemplate('revised'); break;
+        case 'restore-original': useTemplate('original'); break;
+        case 'cancel-template': ui.pendingTemplate = null; doc.querySelector('#replace-draft-dialog').close(); return;
+        case 'confirm-template': {
+          const chosen=ui.pendingTemplate;
+          if(chosen)dispatch({type:'SELECT_TEMPLATE',variant:chosen.variant,mailId:chosen.mailId});
+          ui.pendingTemplate=null;doc.querySelector('#replace-draft-dialog').close();
+          select(chosen?.mailId??'recruitment',chosen?.mailId?'real-draft-review':'draft-review');
+          toast('Prepared draft selected. Nothing sent.');break;
+        }
+        case 'review-draft': {const mailId=activeRealId();ensureDraft(mailId);dispatch({type:'SAVE_DRAFT',mailId});select(mailId??'recruitment',mailId?'real-draft-review':'draft-review');break;}
+        case 'save-draft': case 'return-with-draft': saveDraftAndReturn(); break;
+        case 'request-send': ensureDraft();select(activeRealId()??'recruitment',activeRealId()?'real-send-confirm':'send-confirm');break;
+        case 'cancel-send': select(activeRealId()??'recruitment',activeRealId()?'real-draft-review':'draft-review');break;
+        case 'confirm-send': send(options.deliveryOutcome?.() ?? 'success'); break;
+        case 'retry-send': send('success', true); break;
+        case 'review-failure':select(activeRealId()??'recruitment',activeRealId()?'real-failed':'send-failed');break;
+        case 'check-delivery': {
+          const mailId=getRealMail(target.dataset.mail)?.id??activeRealId();
+          dispatch({type:'CHECK_DELIVERY',mailId});
+          select(mailId??'recruitment',replyFor(mailId).delivery==='failed'?(mailId?'real-failed':'send-failed'):(mailId?'real':'recruitment'));
+          toast(replyFor(mailId).delivery==='sent'?'Delivery confirmed. No second reply was sent.':'Not delivered. Your draft is safe to retry once.');break;
+        }
+      }
+      if (action !== 'confirm-send' && action !== 'retry-send') doc.querySelector('#assistant-title')?.focus({ preventScroll: true });
+    } catch (error) {
+      ui.error = error.message;
+      // Keep editor focus and unsaved scope inputs when displaying validation feedback.
+      doc.querySelector('#assistant').innerHTML = assistantHTML() + `<div class="field-error" role="alert">${escapeHTML(ui.error)}</div>`;
+      announce(error.message);
+    }
+  }
+
+  function onInput(event) {
+    const target = event.target;
+    if (target.id === 'mail-search') {
+      ui.query = target.value;
+      doc.querySelector('#mail-list').innerHTML = mailListHTML();
+      doc.querySelector('#mail-count').textContent = `${filteredMails().length} messages`;
+      return;
+    }
+    if (target.id === 'draft-subject' || target.id === 'draft-body') {
+      dispatch({ type: 'UPDATE_DRAFT',mailId:target.dataset.mail??activeRealId(), [target.name]: target.value });
+      const status = doc.querySelector('#save-status');
+      if (status) status.textContent = `${persisted ? 'Draft saved in this browser' : 'Draft kept for this visit'} · Not sent`;
+    }
+    if (target.id === 'rule-context') ui.context = target.value;
+    if (target.id === 'rule-expires') ui.expires = target.value;
+    if (target.id === 'real-rule-context') ui.context = target.value;
+    if (target.id === 'real-rule-expires') ui.expires = target.value;
+  }
+
+  function onChange(event) {
+    if (event.target.name === 'scope') { ui.scope = event.target.value; ui.error = ''; render(); doc.querySelector(`input[name="scope"][value="${ui.scope}"]`)?.focus(); }
+    if (event.target.id === 'rule-expires') ui.expires = event.target.value;
+    if(event.target.name==='real-scope'){ui.scope=event.target.value;ui.error='';render();doc.querySelector(`input[name="real-scope"][value="${ui.scope}"]`)?.focus();}
+    if(event.target.id==='real-rule-expires')ui.expires=event.target.value;
+    if(event.target.id==='mail-category'){ui.category=event.target.value;refreshInbox();doc.querySelector('#mail-category').focus();}
+    if(event.target.dataset.realTask){dispatch({type:'TOGGLE_REAL_TASK',mailId:event.target.dataset.mail,taskId:event.target.dataset.realTask});render();doc.querySelector(`[data-real-task="${event.target.dataset.realTask}"]`)?.focus();}
+  }
+
+  doc.addEventListener('click', onClick);
+  doc.addEventListener('input', onInput);
+  doc.addEventListener('change', onChange);
+  render();
+  return {
+    getState: () => structuredClone(state),
+    whenIdle: () => pending,
+    destroy() {
+      destroyed = true;
+      clearTimeout(toastTimer);
+      doc.removeEventListener('click', onClick);
+      doc.removeEventListener('input', onInput);
+      doc.removeEventListener('change', onChange);
+    },
+  };
+}
+
+if (typeof document !== 'undefined' && document.querySelector('#workspace')) createApp();
+
+})();
+</script>
+</body>
+</html>

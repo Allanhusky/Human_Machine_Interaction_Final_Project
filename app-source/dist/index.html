@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Aster Mail inbox.">
+  <meta name="theme-color" content="#6250ad">
+  <title>Aster Mail</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='17' fill='%236250ad'/%3E%3Cpath d='M32 13v38M13 32h38M19 19l26 26m0-26L19 45' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a href="#reader" class="skip-link">Skip to message</a>
+  <header class="topbar">
+    <button class="brand" data-action="inbox" aria-label="Aster Mail inbox"><span class="brand-symbol" aria-hidden="true">✳</span><span>Aster<span class="brand-light"> Mail</span></span></button>
+    <nav class="topnav" aria-label="Workspace"><button data-action="inbox" class="nav-item active" id="nav-inbox">Inbox <span class="nav-count" id="inbox-total">24</span></button><button data-action="sent" class="nav-item" id="nav-sent">Sent <span class="nav-count" id="sent-count" hidden>0</span></button><button data-action="rules" class="nav-item" id="nav-rules">Rules</button></nav>
+    <div class="topbar-end"><button class="quiet-button" data-action="reset-dialog">Reset</button><span class="avatar profile-avatar" aria-label="Alex Morgan">AM</span></div>
+  </header>
+  <div id="storage-warning" class="storage-warning" role="alert" hidden></div>
+  <main class="workspace" id="workspace">
+    <nav id="inbox" class="pane inbox-pane" aria-label="Email inbox"></nav>
+    <section id="reader" class="pane reader-pane" aria-label="Email message and task details" tabindex="-1"></section>
+    <aside id="assistant" class="pane assistant-pane" aria-label="Action assistant"></aside>
+  </main>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <div class="sr-only" id="announcer" role="status" aria-live="polite"></div>
+  <dialog id="reset-dialog" aria-labelledby="reset-title"><div class="dialog-content"><span class="eyebrow">START FRESH</span><h2 id="reset-title">Reset mailbox activity?</h2><p class="muted">Clear saved drafts, replies, checklist progress and correction rules? Your emails will be kept.</p><div class="dialog-actions"><button class="button secondary" data-action="close-reset">Keep my progress</button><button class="button primary" data-action="reset">Reset activity</button></div></div></dialog>
+  <dialog id="replace-draft-dialog" aria-labelledby="replace-title"><div class="dialog-content"><span class="eyebrow">CHANGE DRAFT</span><h2 id="replace-title">Replace your edited wording?</h2><p class="muted">Selecting a prepared draft replaces the current message text. The recipient and subject stay the same.</p><div class="dialog-actions"><button class="button secondary" data-action="cancel-template">Keep my wording</button><button class="button primary" data-action="confirm-template">Use prepared draft</button></div></div></dialog>
+  <noscript><div class="noscript">Enable JavaScript to open your inbox.</div></noscript>
+</body>
+</html>
